@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPTastek - Selector de Stack</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>OptaStek</h1>
+            <p>Sistema de Selección Óptima de Stack Tecnológico mediante Algoritmos Genéticos</p>
+        </header>
+
+        <form action="/run" method="POST" class="ag-form">
+            <div class="form-row-two">
+                <section class="card">
+                    <h2>Configuración del Proyecto</h2>
+                    <div class="input-group">
+                        <label for="tipo_sistema">Tipo de Sistema:</label>
+                        <select id="tipo_sistema" name="tipo_sistema" required>
+                            <option value="e-commerce">E-commerce</option>
+                            <option value="erp">Sistema ERP</option>
+                            <option value="blog">Blog / CMS</option>
+                            <option value="red_social">Red Social</option>
+                            <option value="saas">Plataforma SAAS</option>
+                            <option value="crm">Sistema CRM</option>
+                            <option value="productividad">Aplicación de Productividad</option>
+                            <option value="marketplace">Marketplace</option>
+                            <option value="educativo">Portal Educativo</option>
+                            <option value="dashboard">Dashboard / Analytics</option>
+                            <option value="tickets">Sistema de Tickets</option>
+                            <option value="movil">Aplicación Móvil</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="usuarios_concurrentes">Usuarios Concurrentes Estimados:</label>
+                        <input type="number" id="usuarios_concurrentes" name="usuarios_concurrentes" value="1000" min="1" required>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h2>Requerimientos Técnicos Especiales</h2>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="alta_disponibilidad" value="1"> Alta Disponibilidad
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="tiempo_real" value="1"> Tiempo Real (WebSockets)
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="soporte_offline" value="1"> Soporte Offline
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="ssr" value="1"> Server-Side Rendering (SSR)
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="graphql" value="1"> Soporte GraphQL
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="multitenant" value="1"> Arquitectura Multitenant
+                        </label>
+                    </div>
+                </section>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-primary">Generar Stack Óptimo</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
