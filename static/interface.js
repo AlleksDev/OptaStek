@@ -87,3 +87,11 @@ document.addEventListener('keydown', event => {
         (event.shiftKey ? last : first)?.focus();
     }
 }, true);
+
+const advanced = document.getElementById('advanced');
+advanced.addEventListener('invalid', () => { advanced.open = true; }, true);
+new ResizeObserver(([entry]) => {
+    if (entry.target.offsetHeight) {
+        document.documentElement.style.setProperty('--bar-height', entry.target.offsetHeight + 'px');
+    }
+}).observe(document.querySelector('.submit-bar'));

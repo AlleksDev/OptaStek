@@ -1,9 +1,8 @@
 <section id="view-landing" class="view-section active" aria-labelledby="hero-heading">
     <div class="intro">
         <div>
-            <div class="eyebrow"><svg viewBox="0 0 24 24"><path d="M4 2c0 12 16 8 16 20M20 2C20 14 4 10 4 22M5 5h14M5 19h14M8 9h8M8 15h8"/></svg>Algoritmos genéticos</div>
             <h1 id="hero-heading">Encuentra el <em>stack ideal</em> para tu proyecto</h1>
-            <p>Define tus requisitos y compara tres arquitecturas según su compatibilidad, consumo de memoria y facilidad de mantenimiento.</p>
+            <p>OptaStek compara frameworks, bases de datos y servicios en la nube para proponerte tres arquitecturas que se ajusten a tu aplicación.</p>
             <div class="actions">
                 <a class="btn btn-primary btn-lg" href="#optimizador" data-nav="optimizer">Optimizar mi stack <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
                 <a class="btn btn-secondary btn-lg" href="#catalogo" data-nav="catalog">Explorar catálogo</a>
@@ -24,16 +23,51 @@
         </div>
         {% endfor %}
     </dl>
-    <h2>Cómo funciona</h2>
+    <section class="decision">
+        <div>
+            <h2>¿Cómo saber si tus tecnologías encajan?</h2>
+            <p>Un framework puede resolver bien una parte del proyecto y complicar el resto. Antes de invertir semanas en una integración, revisa cómo se comportaría el conjunto.</p>
+        </div>
+        <dl>
+            <dt>¿Qué piezas pueden entrar en conflicto?</dt>
+            <dd>Consulta la compatibilidad entre dos tecnologías y localiza las combinaciones que requieren más trabajo de integración.</dd>
+            <dt>¿Cuánta memoria necesitarás?</dt>
+            <dd>Compara las estimaciones de memoria del servidor y la base de datos con el peso que asume el navegador.</dd>
+            <dt>¿Quién podrá mantenerlo?</dt>
+            <dd>Contrasta la actividad de los repositorios con el uso de cada herramienta entre desarrolladores.</dd>
+        </dl>
+    </section>
+    <h2>Cómo se eligen las tres propuestas</h2>
     <div class="steps">
         {% for title, body in [
             ('Define tu proyecto','Elige el tipo de aplicación, la cantidad de usuarios y las funciones que necesitas.'),
-            ('Evalúa combinaciones','El algoritmo cruza y selecciona tecnologías según tus prioridades y los datos del catálogo.'),
-            ('Compara los resultados','Revisa las tres mejores propuestas, inspecciona cada tecnología y exporta tu informe.')
+            ('El algoritmo genera alternativas','Un algoritmo genético combina las capas de las propuestas mejor puntuadas e introduce variaciones para explorar otras opciones.'),
+            ('Compara los resultados','Revisa qué cambia entre las tres arquitecturas. Puedes consultar la puntuación de cada tecnología y descargar el informe.')
         ] %}
         <article><span>0{{ loop.index }}</span><h3>{{ title }}</h3><p>{{ body }}</p></article>
         {% endfor %}
     </div>
+    {% set shop = presets | selectattr('id', 'equalto', 'ecommerce_scale') | first %}
+    {% if shop %}
+    <section class="example">
+        <div>
+            <h2>Una tienda en plena campaña</h2>
+            <p>Imagina que tu tienda recibe {{ "{:,}".format(shop.usuarios_concurrentes) }} usuarios a la vez. El inventario tiene que actualizarse en tiempo real y los buscadores deben poder leer las páginas de producto.</p>
+            <p>Prueba la plantilla con estos requisitos. Después, da más peso al ahorro de memoria y compara las dos ejecuciones en el historial.</p>
+            <button type="button" class="btn btn-secondary" data-preset='{{ shop | tojson }}' data-autorun="false">Abrir el ejemplo en el optimizador</button>
+        </div>
+        <figure>
+            <figcaption>Qué revisar en la comparación</figcaption>
+            <dl>
+                <dt>Catálogo indexable</dt><dd>Renderizado en servidor</dd>
+                <dt>Inventario al día</dt><dd>Soporte en tiempo real</dd>
+                <dt>Picos de visitas</dt><dd>RAM estimada y disponibilidad</dd>
+            </dl>
+        </figure>
+    </section>
+    {% endif %}
+    <h2>De dónde salen las puntuaciones</h2>
+    <p class="sources">OptaStek combina datos de Stack Overflow, State of JS y Best of JS con reglas de compatibilidad. Las estimaciones de memoria sirven para comparar alternativas. Comprueba la capacidad de la arquitectura elegida con una prueba de carga.</p>
     <details>
         <summary>Metodología, fórmulas y diagrama del problema</summary>
         {% include 'method.html' %}

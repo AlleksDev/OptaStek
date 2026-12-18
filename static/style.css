@@ -19,7 +19,7 @@ body {
 }
 
 .mono, code, .stat-num, .kpi-val {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
 }
 
@@ -47,7 +47,7 @@ body {
 }
 
 .kbd-shortcut {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.68rem;
     padding: 0.12rem 0.42rem;
     border-radius: 5px;
@@ -74,8 +74,8 @@ body {
 }
 
 @keyframes viewSlideIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0;  }
+    to { opacity: 1;  }
 }
 
 /* ==========================================================================
@@ -86,7 +86,7 @@ body {
     height: 38px;
     border-radius: 10px;
     background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--brand, #38bdf8) 24%, #1a2234), #0e131f);
-    border: 1px solid color-mix(in srgb, var(--brand, #38bdf8) 38%, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--border);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -116,7 +116,7 @@ body {
 }
 
 .tech-logo-fallback {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.76rem;
     font-weight: 800;
     color: white;
@@ -181,7 +181,7 @@ body {
 
 .btn-secondary:hover {
     background: var(--bg-card-hover);
-    border-color: var(--secondary);
+    border-color: var(--wire);
 }
 
 .btn-ghost {
@@ -199,7 +199,7 @@ body {
 .btn-danger {
     background: var(--danger-soft);
     color: var(--danger);
-    border-color: rgba(239, 68, 68, 0.32);
+    border-color: var(--wire);
 }
 
 .btn-danger:hover {
@@ -280,7 +280,7 @@ body {
 }
 
 .topo-node-row:hover {
-    border-color: var(--secondary);
+    border-color: var(--wire);
     transform: translateX(3px);
     background: var(--bg-card-hover);
 }
@@ -297,7 +297,7 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.68rem;
     color: var(--emerald);
     margin: -0.2rem 0;
@@ -360,9 +360,6 @@ body {
     box-shadow: var(--glass-edge);
 }
 
-.problem-card { border-top: 3px solid var(--primary); }
-.problem-card.cyan { border-top-color: var(--secondary); }
-.problem-card.amber { border-top-color: var(--amber); }
 
 .card-icon-pill {
     display: inline-flex;
@@ -395,7 +392,7 @@ body {
 
 .step-box {
     display: grid;
-    grid-row: span 3;
+    grid-row: span 2;
     grid-template-rows: subgrid;
     row-gap: 0.5rem;
     background: var(--bg-card);
@@ -405,21 +402,7 @@ body {
     box-shadow: var(--glass-edge);
 }
 
-.step-num {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    width: fit-content;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: var(--secondary);
-    background: var(--secondary-soft);
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-}
-
-.step-box h4 {
+.step-box h3 {
     font-size: 0.94rem;
     font-weight: 700;
 }
@@ -440,15 +423,11 @@ body {
 .cause-node {
     background: var(--bg-surface);
     border: 1px solid var(--border-strong);
-    border-left: 3px solid var(--secondary);
     border-radius: 10px;
     padding: 0.7rem 0.95rem;
     font-size: 0.83rem;
 }
 
-.cause-node.warn { border-left-color: var(--amber); }
-.cause-node.crit { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.06); }
-.cause-node.sol { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.07); }
 
 .cause-branches {
     display: grid;
@@ -516,7 +495,7 @@ body {
 }
 
 .preset-card:hover {
-    border-color: var(--primary);
+    border-color: var(--wire);
     background: var(--bg-card-hover);
     transform: translateY(-2px);
 }
@@ -553,7 +532,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.73rem;
     color: var(--secondary);
     font-weight: 600;
@@ -613,8 +592,7 @@ input[type="text"]:focus,
 input[type="number"]:focus,
 select:focus {
     outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(255, 94, 58, 0.18);
+    border-color: var(--wire);
 }
 
 input[type="range"] {
@@ -657,7 +635,7 @@ input[type="range"] {
 }
 
 .req-toggle:has(input:checked) {
-    border-color: rgba(255, 94, 58, 0.62);
+    border-color: var(--wire);
     background: rgba(255, 94, 58, 0.09);
 }
 
@@ -703,23 +681,6 @@ input[type="range"] {
     border: 1px solid var(--border);
     border-radius: 9px;
     padding: 0.65rem 0.8rem;
-}
-
-.submit-bar {
-    position: sticky;
-    bottom: 1rem;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    background: var(--bg-card);
-    backdrop-filter: blur(14px);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    padding: 1.05rem 1.45rem;
-    box-shadow: var(--shadow-md);
-    flex-wrap: wrap;
 }
 
 /* ==========================================================================
@@ -779,7 +740,7 @@ input[type="range"] {
 /* Canvas Topológico de Capas con Conectores */
 .winner-banner {
     background: var(--bg-card);
-    border: 1px solid rgba(255, 94, 58, 0.38);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     padding: 1.65rem;
     margin-bottom: 1.65rem;
@@ -863,7 +824,7 @@ input[type="range"] {
 }
 
 .bp-node:hover {
-    border-color: var(--brand, var(--primary));
+    border-color: var(--wire);
     transform: translateY(-2px);
     background: var(--bg-card-hover);
 }
@@ -1063,7 +1024,7 @@ table.data-table tr:hover td {
 
 .tab-btn.active {
     background: var(--primary);
-    border-color: var(--primary);
+    border-color: var(--wire);
     color: var(--text-main);
 }
 
@@ -1072,7 +1033,7 @@ table.data-table tr:hover td {
     border: 1px solid var(--border);
     border-radius: 11px;
     padding: 1.05rem 1.2rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.8rem;
     color: #a5f3fc;
     overflow-x: auto;
@@ -1142,8 +1103,7 @@ table.data-table tr:hover td {
 }
 
 .history-card.selected-compare {
-    border-color: var(--secondary);
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.24);
+    border-color: var(--wire);
 }
 
 .history-stack-preview {
@@ -1322,7 +1282,7 @@ table.data-table tr:hover td {
     bottom: 1.35rem;
     right: 1.35rem;
     background: var(--bg-elevated);
-    border: 1px solid var(--emerald);
+    border: 1px solid var(--border);
     color: var(--text-main);
     padding: 0.72rem 1.15rem;
     border-radius: 10px;

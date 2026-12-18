@@ -226,6 +226,7 @@ function initFormControls() {
     const scaleBadge = document.getElementById('escala_badge');
     const selectTipo = document.getElementById('tipo_sistema');
 
+    document.querySelectorAll("select:not(:empty)").forEach(enhanceSelect);
     selectTipo.addEventListener('change', updateLiveConfigSummary);
 
     const updateScaleLabel = (val) => {
@@ -318,7 +319,7 @@ function updateLiveConfigSummary() {
     const genes = document.getElementById('incluir_opcionales')?.checked ? 16 : 12;
     const reqKeys = ['alta_disponibilidad', 'tiempo_real', 'soporte_offline', 'ssr', 'graphql', 'multitenant', 'typescript', 'autenticacion_oauth'];
     const activeReqs = reqKeys.filter(k => document.getElementById(`req_${k}`)?.checked).length;
-    el.textContent = `${dom} • ${usrs} usrs • ${genes} genes • ${activeReqs} reqs activos`;
+    el.textContent = `${dom} · ${usrs} usuarios · ${genes} capas · ${activeReqs} requisitos activos`;
 }
 
 function applyPresetToForm(cfg) {
@@ -329,6 +330,7 @@ function applyPresetToForm(cfg) {
 
     setVal('nombre_proyecto', cfg.nombre_proyecto || cfg.nombre || 'Proyecto OptaStek');
     document.getElementById('tipo_sistema').value = cfg.tipo_sistema || 'e-commerce';
+    document.getElementById('tipo_sistema').dispatchEvent(new Event('sync'));
     setVal('usuarios_concurrentes', cfg.usuarios_concurrentes || 1000);
     document.getElementById('usuarios_concurrentes')?.dispatchEvent(new Event('input'));
 
@@ -495,7 +497,7 @@ function renderPodiumSelection(res, idx) {
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
 
-    const rankNames = ['ARQUITECTURA GANADORA • 1ER LUGAR (ORO)', 'ALTERNATIVA COMPETITIVA • 2DO LUGAR (PLATA)', 'ALTERNATIVA DIVERSA • 3ER LUGAR (BRONCE)'];
+    const rankNames = ['Arquitectura recomendada', 'Segunda propuesta', 'Tercera propuesta'];
     const badgeEl = document.getElementById('blueprint-rank-badge');
     if (badgeEl) badgeEl.textContent = rankNames[idx] || rankNames[0];
 
@@ -686,9 +688,8 @@ function showTechInspectorData(tec) {
             <div style="display:flex; align-items:center; gap:0.9rem">
                 ${renderTechLogoHtml(tec, 'lg')}
                 <div>
-                    <span class="pill pill-muted">${escapeHtml(tec.categoria)}</span>
                     <h3 style="font-size:1.3rem; margin-top:0.25rem">${escapeHtml(tec.nombre)}</h3>
-                    <div style="font-size:0.78rem; color:var(--text-muted)">${escapeHtml(tec.lenguaje)} • Ecosistema <code>${escapeHtml(tec.ecosistema)}</code></div>
+                    <div style="font-size:0.78rem; color:var(--text-muted)">${escapeHtml(tec.categoria)} · ${escapeHtml(tec.lenguaje)} • Ecosistema <code>${escapeHtml(tec.ecosistema)}</code></div>
                 </div>
             </div>
             <button type="button" id="btn-close-inspector" class="btn btn-ghost btn-sm" onclick="closeTechInspector()" aria-label="Cerrar ficha">✕</button>
@@ -775,6 +776,7 @@ function jumpToCompatSimulator(catIdx, idGen) {
     const selA = document.getElementById('compat-sel-a');
     if (selA) {
         selA.value = `${catIdx}:${idGen}`;
+        selA.dispatchEvent(new Event('sync'));
         evaluatePairCompatibility();
     }
 }
@@ -990,7 +992,7 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
 
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.13)';
     ctx.lineWidth = 1;
-    ctx.font = '11px JetBrains Mono, monospace';
+    ctx.font = '11px Plus Jakarta Sans, sans-serif';
     ctx.fillStyle = '#8b9bb4';
     for (let s = 0; s <= 5; s++) {
         const val = minY + (spanY * s) / 5;
@@ -1023,7 +1025,7 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
         ctx.lineTo(cx, h - pad.bottom);
         ctx.stroke();
         ctx.fillStyle = '#34d399';
-        ctx.font = '700 10.5px JetBrains Mono, monospace';
+        ctx.font = '700 10.5px Plus Jakarta Sans, sans-serif';
         ctx.fillText(`Conv G${genConv}`, Math.min(w - 90, cx + 6), pad.top + 12);
         ctx.restore();
     }
@@ -1172,7 +1174,7 @@ function drawRadarCanvas(canvas, top3) {
         ctx.fillStyle = col.stroke;
         ctx.fillRect(lx, 8, 10, 10);
         ctx.fillStyle = '#e2e8f0';
-        ctx.font = '700 10.8px JetBrains Mono, monospace';
+        ctx.font = '700 10.8px Plus Jakarta Sans, sans-serif';
         ctx.fillText(`#${entry.lugar} ${entry.metrics.aptitud.toFixed(3)}`, lx + 15, 17);
     });
 }
@@ -1211,7 +1213,10 @@ function resetCatalogFilters() {
     const s = document.getElementById('cat-search');
     const g = document.getElementById('cat-group-filter');
     if (s) s.value = '';
-    if (g) g.value = 'ALL';
+    if (g) {
+        g.value = 'ALL';
+        g.dispatchEvent(new Event('sync'));
+    }
     renderCatalogTable();
     s?.focus();
 }
@@ -1228,6 +1233,7 @@ function populateCompatibilitySelects(tecs) {
     selB.innerHTML = optsHtml;
 
     if (tecs.length > 13) selB.selectedIndex = 12;
+    [selA, selB].forEach(enhanceSelect);
 
     const triggerTest = () => evaluatePairCompatibility();
     selA.onchange = triggerTest;

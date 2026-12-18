@@ -25,15 +25,21 @@ La plantilla principal incluye header, landing, optimizer, report, catalog e his
 | #catalogo | Buscar, filtrar, ordenar, inspeccionar y evaluar pares. |
 | #historial | Abrir, editar, comparar dos escenarios y gestionar copias locales. |
 
+## Segunda revisión
+
+Inicio explica las decisiones de integración, capacidad y mantenimiento. El ejemplo de la tienda abre los requisitos precargados sin lanzar el cálculo. La interfaz usa Plus Jakarta Sans con cifras tabulares y bordes neutros. Las etiquetas de estado permanecen junto a los datos.
+
+El optimizador mantiene la acción fija al pie y reserva su altura para que los controles sigan accesibles. Los parámetros y pesos están plegados inicialmente y se despliegan si falla la validación de un campo interno.
+
 ## Implementación y comprobaciones
 
 - **static/interface.css** define fondos, texto, acento, colores de estado, escala tipográfica fluida, separación base de 8 px, radios de 10, 16 y 22 px y dos niveles de sombra. El naranja cambia de luminosidad según el tema. Los controles principales tienen una altura mínima de 44 px y el foco visible usa un contorno de 3 px.
-- **static/style.css** conserva los componentes de trabajo. Los selectores mantienen la semántica HTML y usan apariencia personalizada donde se admite base-select. En otros navegadores el sistema dibuja la lista de opciones.
+- **static/style.css** conserva los componentes de trabajo. El componente de **static/search-select.js** añade búsqueda a los cinco selectores. Cada campo conserva el valor del select original para el formulario. Las flechas recorren las coincidencias, Enter confirma y Escape cancela.
 - **static/interface.js** controla tema local, rutas, menú y teclado. **static/app.js** mantiene el estado de los estudios, el catálogo y las llamadas al motor. Se conservan las claves del historial y los contratos de la API.
-- La referencia visual aportada orientó el uso de carbón y naranja. Se consultó el [patrón de selección de WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) para revisar la interacción de teclado. El selector delega la navegación en el navegador.
+- La referencia visual aportada orientó el uso de carbón y naranja. Se consultó el [patrón de selección de WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) para revisar la interacción de teclado.
 
 ### Alcance de las pruebas locales
 
 Chrome aislado con Flask local. Se compararon capturas de la entrada anterior y la nueva, y se probaron anchos entre 320 y 1440 px. A 320 px las cinco vistas mantuvieron el ancho de página. Las tablas anchas tienen desplazamiento interno. Se verificaron ambos temas, una ejecución de 55 generaciones, la selección del podio, los dos proyectos del comparador, búsqueda, menú, inspector, Escape, regreso del foco y navegación atrás.
 
-Lighthouse 13.9.0 registró 100/100 en accesibilidad en la portada, una pasada por perfil móvil y escritorio. No hay una puntuación inicial equivalente para medir una variación. Axe no detectó infracciones con las etiquetas WCAG 2 A, AA y 2.1 AA en las cinco vistas muestreadas en ambos temas. Las pruebas automatizadas no acreditan por sí solas la conformidad completa. Quedan pendientes lectores de pantalla, otros motores de navegador y dispositivos táctiles físicos.
+En la primera revisión, Lighthouse 13.9.0 registró 100/100 en accesibilidad en la portada, una pasada por perfil móvil y escritorio. No hay una puntuación inicial equivalente para medir una variación. Axe no detectó infracciones con las etiquetas WCAG 2 A, AA y 2.1 AA en las cinco vistas muestreadas en ambos temas. Las pruebas automatizadas no acreditan por sí solas la conformidad completa. Quedan pendientes lectores de pantalla, otros motores de navegador y dispositivos táctiles físicos.

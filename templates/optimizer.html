@@ -51,7 +51,7 @@
                 <div class="field-group">
                     <label class="field-label" for="usuarios_concurrentes">
                         Usuarios concurrentes
-                        <span id="escala_badge" class="pill pill-cyan">Crecimiento Comercial</span>
+                        <span id="escala_badge" class="field-hint">Crecimiento Comercial</span>
                     </label>
                     <input type="number" id="usuarios_concurrentes" name="usuarios_concurrentes" value="2500" min="10" max="2000000" class="mono" required>
                     <input type="range" id="usuarios_range" min="0" max="100" value="41" aria-label="Deslizador logarítmico de usuarios concurrentes">
@@ -133,8 +133,9 @@
         </div>
 
         <!-- Parámetros Evolutivos y Pesos -->
-        <div class="panel-card" style="margin-bottom: 1.4rem">
-            <h3 style="margin-bottom: 0.95rem">3. Parámetros del algoritmo y prioridades</h3>
+        <details id="advanced">
+            <summary>Parámetros del algoritmo y prioridades</summary>
+            <p>Puedes usar los valores actuales o ajustar la búsqueda y la importancia de cada criterio.</p>
             <div class="params-row">
                 <div class="field-group">
                     <label class="field-label" for="generaciones">Generaciones</label>
@@ -194,20 +195,14 @@
                     {% endfor %}
                 </div>
             </div>
-        </div>
+        </details>
 
         <div class="submit-bar">
             <div>
-                <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap">
-                    <strong>Resumen de Ejecución:</strong>
-                    <span id="live-config-summary" aria-live="polite" class="mono" style="font-size:0.8rem; color:var(--secondary)">E-COMMERCE • 2,500 usrs • 16 genes • 3 reqs</span>
-                </div>
-                <div style="font-size:0.78rem; color:var(--text-muted)">El resultado se persistirá automáticamente en tu historial local (<code>localStorage</code>).</div>
+                <div id="live-config-summary" aria-live="polite"></div>
+                <small>El resultado se guarda en el historial de este navegador.</small>
             </div>
-            <button type="submit" class="btn btn-primary btn-lg">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>Optimizar stack</span>
-            </button>
+            <button type="submit" class="btn btn-primary btn-lg">Optimizar stack</button>
         </div>
     </form>
 </section>
