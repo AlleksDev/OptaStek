@@ -1,0 +1,44 @@
+<svg class="layers" viewBox="0 0 560 460" fill="none" aria-hidden="true">
+    <defs>
+        <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" opacity=".23"/></pattern>
+        <radialGradient id="fade"><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+        <mask id="edge"><ellipse cx="280" cy="230" rx="290" ry="230" fill="url(#fade)"/></mask>
+        <linearGradient id="face" x2=".75" y2="1"><stop stop-color="#565659"/><stop offset=".58" stop-color="#303033"/><stop offset="1" stop-color="#19191c"/></linearGradient>
+        <linearGradient id="side"><stop stop-color="#373739"/><stop offset=".48" stop-color="#19191a"/><stop offset=".53" stop-color="#414143"/><stop offset="1" stop-color="#242426"/></linearGradient>
+        <linearGradient id="hot" x2=".5" y2="1"><stop stop-color="#ac350c"/><stop offset=".7" stop-color="#ff6423"/><stop offset="1" stop-color="#ffa05b"/></linearGradient>
+        <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="17"/></filter>
+        <path id="plane" d="M263 39Q280 30 297 39L440 113Q457 122 440 131L297 206Q280 215 263 206L120 131Q103 122 120 113Z"/>
+        <path id="rim" d="M111.5 122v23q0 5 8.5 10l143 75q17 9 34 0l143-75q8.5-5 8.5-10v-23"/>
+        <g id="slab" stroke="#77777a">
+            <use href="#rim" fill="url(#side)"/>
+            <use href="#plane" fill="url(#face)"/>
+            <use href="#plane" transform="translate(19.6 8.6) scale(.93)" stroke="#ffffff" opacity=".14"/>
+            <path d="M137 150l38 20" stroke="#888" stroke-width="4" stroke-linecap="round"/>
+            <path d="M395 165l24-13" stroke="#ff8844" stroke-width="5" stroke-dasharray="1 7" stroke-linecap="round"/>
+        </g>
+    </defs>
+    <path fill="url(#dots)" mask="url(#edge)" d="M0 0h560v460H0z"/>
+    <g stroke="currentColor" opacity=".25" stroke-dasharray="4 5">
+        <use href="#plane" transform="translate(-70 153) scale(1.25)"/>
+        <path d="M111 122v209m338-209v209M280 18v420"/>
+    </g>
+    <use href="#slab" y="184"/>
+    <use href="#plane" y="118" stroke="#ff6321" stroke-width="23" filter="url(#glow)" opacity=".62"/>
+    <use href="#rim" y="92" fill="#ec531d" stroke="#ffac70"/>
+    <use href="#plane" y="92" fill="url(#hot)" stroke="#ffd39b" stroke-width="2"/>
+    <use href="#plane" y="80" fill="#7f2300" filter="url(#glow)" opacity=".7"/>
+    <use href="#slab"/>
+    <g transform="matrix(1 .52 -1 .52 280 123)" stroke="#ff8845" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-29-20l-21 20 21 20M29-20 50 0 29 20M10-33-10 33"/>
+    </g>
+    {% for x,y,label,dir in [(389,106,'Frontend',1),(161,236,'Backend',-1),(388,333,'Datos',1)] %}
+    <g transform="translate({{ x }} {{ y }})">
+        <g transform="scale({{ dir }} 1)" stroke="var(--wire)">
+            <path d="M0 0l54-46h58"/>
+            <circle r="5" fill="var(--primary)" stroke="var(--bg-base)" stroke-width="2"/>
+            <rect x="48" y="-63" width="102" height="34" rx="10" fill="var(--bg-card)"/>
+        </g>
+        <text x="{{ 99*dir }}" y="-41" text-anchor="middle" fill="currentColor" font-size="15" font-weight="600">{{ label }}</text>
+    </g>
+    {% endfor %}
+</svg>

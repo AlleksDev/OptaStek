@@ -1,0 +1,213 @@
+<section id="view-optimizer" class="view-section" aria-labelledby="opt-heading">
+    <div class="section-head">
+        <div>
+            <h2 id="opt-heading">Optimiza tu stack</h2>
+            <p>Elige un perfil de carga y marca las funciones que necesita tu aplicación.</p>
+        </div>
+</div>
+    <details id="templates">
+    <summary>Usar una plantilla de proyecto</summary>
+    <div class="presets-grid">
+    {% for p in presets %}
+    <article class="preset-card">
+        <span class="preset-icon" data-domain-icon="{{ p.tipo_sistema }}"></span>
+        <h3>{{ p.nombre }}</h3>
+        <p>{{ p.descripcion }} · {{ "{:,}".format(p.usuarios_concurrentes) }} usuarios · {{ p.generaciones }} generaciones</p>
+        <div class="actions">
+        {% for run, action in [('false','Aplicar'),('true','Ejecutar')] %}
+            <button class="btn btn-secondary" data-preset='{{ p | tojson }}' data-autorun="{{ run }}" aria-label="{{ action }} {{ p.nombre }}">{{ action }}</button>
+        {% endfor %}
+        </div>
+    </article>
+    {% endfor %}
+    </div>
+    </details>
+    <form id="ag-optimizer-form" action="/run" method="POST">
+        <div class="form-grid">
+            <!-- Datos del proyecto -->
+            <div class="panel-card">
+                <h3 style="margin-bottom: 1rem">1. Proyecto y escala</h3>
+
+                <div class="field-group">
+                    <label class="field-label" for="nombre_proyecto">
+                        Nombre del Proyecto <span class="field-hint">Identificador en tu historial</span>
+                    </label>
+                    <input type="text" id="nombre_proyecto" name="nombre_proyecto" value="Plataforma E-Commerce NextGen" placeholder="Ej. Core Bancario Regional" required>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="tipo_sistema">
+                        Arquitectura / Tipo de Sistema
+                        <span class="field-hint">Selecciona el perfil de carga</span>
+                    </label>
+
+                    <select id="tipo_sistema" name="tipo_sistema">
+                        {% for ts in tipos_sistema %}
+                        <option value="{{ ts.id }}">{{ ts.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="usuarios_concurrentes">
+                        Usuarios concurrentes
+                        <span id="escala_badge" class="pill pill-cyan">Crecimiento Comercial</span>
+                    </label>
+                    <input type="number" id="usuarios_concurrentes" name="usuarios_concurrentes" value="2500" min="10" max="2000000" class="mono" required>
+                    <input type="range" id="usuarios_range" min="0" max="100" value="41" aria-label="Deslizador logarítmico de usuarios concurrentes">
+                </div>
+
+                <div class="field-group" style="margin-top:0.9rem">
+                    <label class="req-toggle">
+                        <input type="checkbox" id="incluir_opcionales" name="incluir_opcionales" checked>
+                        <div class="req-info">
+                            <strong>Incluir módulos opcionales (16 capas)</strong>
+                            <span>Evalúa gráficas, WebSockets, colas y pruebas. El algoritmo puede omitir los módulos innecesarios.</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Columna 2: Requerimientos Técnicos -->
+            <div class="panel-card">
+                <h3 style="margin-bottom: 1rem">2. Requisitos técnicos</h3>
+                <div class="req-cards-grid">
+                    <label class="req-toggle">
+                        <input type="checkbox" id="req_alta_disponibilidad" name="alta_disponibilidad" value="1" checked>
+                        <div class="req-info">
+                            <strong>Alta Disponibilidad (HA)</strong>
+                            <span>SLA 99.9%+, replicación activa y tolerancia a fallos</span>
+                        </div>
+                    </label>
+                    <label class="req-toggle">
+                        <input type="checkbox" id="req_tiempo_real" name="tiempo_real" value="1">
+                        <div class="req-info">
+                            <strong>Tiempo Real / WebSockets</strong>
+                            <span>Streaming bidireccional de eventos con baja latencia</span>
+                        </div>
+                    </label>
+                    <label class="req-toggle">
+                        <input type="checkbox" id="req_ssr" name="ssr" value="1" checked>
+                        <div class="req-info">
+                            <strong>Server-Side Rendering (SSR)</strong>
+                            <span>Indexación SEO crítica y First Contentful Paint veloz</span>
+                        </div>
+                    </label>
+                    <label class="req-toggle">
+                        <input type="checkbox" id="req_multitenant" name="multitenant" value="1">
+                        <div class="req-info">
+                            <strong>Arquitectura Multitenant</strong>
+                            <span>Aislamiento lógico o por esquema para clientes B2B</span>
+                        </div>
+                    </label>
+                    <label class="req-toggle">
+                        <input type="checkbox" id="req_graphql" name="graphql" value="1">
+                        <div class="req-info">
+                            <strong>API GraphQL</strong>
+                            <span>Consultas declarativas con caché normalizado en cliente</span>
+                        </div>
+                    </label>
+                    <label class="req-toggle">
+                        <input type="checkbox" id="req_soporte_offline" name="soporte_offline" value="1">
+                        <div class="req-info">
+                            <strong>Soporte Offline / Local-First</strong>
+                            <span>Persistencia local y sincronización ante cortes de red</span>
+                        </div>
+                    </label>
+                    <label class="req-toggle">
+                        <input type="checkbox" id="req_typescript" name="typescript" value="1" checked>
+                        <div class="req-info">
+                            <strong>Tipado Estático Estricto</strong>
+                            <span>TypeScript end-to-end o compilador fuertemente tipado</span>
+                        </div>
+                    </label>
+                    <label class="req-toggle">
+                        <input type="checkbox" id="req_autenticacion_oauth" name="autenticacion_oauth" value="1">
+                        <div class="req-info">
+                            <strong>SSO / OAuth2 / OIDC</strong>
+                            <span>Federación de identidad empresarial y control RBAC</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parámetros Evolutivos y Pesos -->
+        <div class="panel-card" style="margin-bottom: 1.4rem">
+            <h3 style="margin-bottom: 0.95rem">3. Parámetros del algoritmo y prioridades</h3>
+            <div class="params-row">
+                <div class="field-group">
+                    <label class="field-label" for="generaciones">Generaciones</label>
+                    <input type="number" id="generaciones" name="generaciones" value="50" min="10" max="400" class="mono" required>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="poblacion">Población</label>
+                    <input type="number" id="poblacion" name="poblacion" value="100" min="12" max="400" class="mono" required>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="prob_cruza">Prob. Cruza</label>
+                    <input type="number" id="prob_cruza" name="prob_cruza" value="0.75" min="0" max="1" step="0.01" class="mono" required>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="prob_mut_ind">Mut. Individuo</label>
+                    <input type="number" id="prob_mut_ind" name="prob_mut_ind" value="0.30" min="0" max="1" step="0.01" class="mono" required>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="prob_mut_gen">Mut. por Gen</label>
+                    <input type="number" id="prob_mut_gen" name="prob_mut_gen" value="0.12" min="0" max="1" step="0.01" class="mono" required>
+                </div>
+            </div>
+
+            <div class="weights-drawer">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem">
+                    <div>
+                        <strong style="font-size:0.9rem">Pesos de la Función Multi-Objetivo</strong>
+                        <span class="field-hint" style="margin-left:0.45rem">Auto-normalizados al evaluar</span>
+                    </div>
+                    <div class="weight-profiles">
+                        <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="balanced">Balanceado</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="low_ram">Mínima RAM / Ligero</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="talent">Fácil Contratación</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="security">Misión Crítica &amp; Seguridad</button>
+                    </div>
+                </div>
+
+                <div class="weights-grid">
+                    {% set pesos_init = [
+                        ('compatibilidad', 'Compatibilidad', 22),
+                        ('coincidencia_req', 'Requerimientos', 18),
+                        ('mantenimiento', 'Mantenimiento', 14),
+                        ('talento', 'Talento Mercado', 14),
+                        ('memoria', 'Eficiencia RAM', 12),
+                        ('popularidad', 'Popularidad', 7),
+                        ('tendencia', 'Tendencia', 6),
+                        ('seguridad', 'Seguridad', 7)
+                    ] %}
+                    {% for key, label, val in pesos_init %}
+                    <div class="weight-box">
+                        <div class="field-label" style="margin-bottom:0.15rem">
+                            <span>{{ label }}</span>
+                            <span id="val_w_{{ key }}" class="mono" style="color:var(--primary)">{{ val }}</span>
+                        </div>
+                        <input type="range" class="weight-slider" id="w_{{ key }}" min="0" max="50" value="{{ val }}" aria-label="Peso de {{ label }}">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="submit-bar">
+            <div>
+                <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap">
+                    <strong>Resumen de Ejecución:</strong>
+                    <span id="live-config-summary" aria-live="polite" class="mono" style="font-size:0.8rem; color:var(--secondary)">E-COMMERCE • 2,500 usrs • 16 genes • 3 reqs</span>
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-muted)">El resultado se persistirá automáticamente en tu historial local (<code>localStorage</code>).</div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Optimizar stack</span>
+            </button>
+        </div>
+    </form>
+</section>

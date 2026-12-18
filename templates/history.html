@@ -1,0 +1,22 @@
+<section id="view-history" class="view-section" aria-labelledby="hist-heading">
+    <div class="section-head">
+        <div>
+            <h2 id="hist-heading">Historial de proyectos <span id="history-count-badge"></span></h2>
+            <p>Abre, edita o compara los proyectos guardados en este navegador.</p>
+        </div>
+        <details>
+            <summary>Gestionar historial</summary>
+            <div class="actions">
+                <button class="btn btn-secondary btn-sm" onclick="exportHistoryJson()">Exportar JSON</button>
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('backup').click()">Importar JSON</button>
+                <input hidden id="backup" type="file" accept=".json" onchange="importHistoryJson(event)">
+                <button class="btn btn-danger btn-sm" onclick="clearAllHistory()">Vaciar historial</button>
+            </div>
+        </details>
+    </div>
+    <div id="history-cards-container" class="history-grid"></div>
+    <div class="panel-card">
+        <h3>Comparación de proyectos</h3>
+        <div id="scenario-comparator-box" style="margin-top:0.75rem"></div>
+    </div>
+</section>

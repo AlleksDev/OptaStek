@@ -1,0 +1,22 @@
+<header class="mast">
+    <div class="bar">
+        <a class="brand" href="#inicio" data-nav="landing"><img src="/static/logo.svg" width="34" height="34" alt="">OptaStek</a>
+        <button id="menu" class="icon" aria-controls="navigation" aria-expanded="false" aria-label="Navegación">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <nav id="navigation" aria-label="Principal">
+            {% for view, hash, title in [('landing','inicio','Inicio'), ('optimizer','optimizador','Optimizador'), ('results','resultados','Resultados'), ('catalog','catalogo','Catálogo'), ('history','historial','Historial')] %}
+            <a class="nav-btn" href="#{{ hash }}" data-nav="{{ view }}">{{ title }}</a>
+            {% endfor %}
+        </nav>
+        <div class="tools">
+            <button class="icon" onclick="openCommandPalette()" aria-label="Buscar tecnologías y acciones" aria-keyshortcuts="Control+k Meta+k">
+                <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <kbd>Ctrl K</kbd>
+            </button>
+            <button class="icon" id="theme" aria-label="Modo claro" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+            </button>
+        </div>
+    </div>
+</header>

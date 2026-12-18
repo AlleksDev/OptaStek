@@ -1,0 +1,100 @@
+<section id="view-catalog" class="view-section" aria-labelledby="cat-heading">
+    <div class="section-head">
+        <div>
+            <h2 id="cat-heading">Catálogo de tecnologías</h2>
+            <p>Inspecciona las {{ total_opciones }} herramientas con sus logotipos, huella de memoria y compatibilidad cruzada.</p>
+        </div>
+    </div>
+    <details><summary>Explorar ejemplos de stacks</summary>
+    <div class="hero-topology-stage" aria-label="Vista previa interactiva de topología">
+        <div class="stage-window-bar">
+            <div style="display:flex; align-items:center; gap:0.6rem">
+                <div class="window-dots"><span></span><span></span><span></span></div>
+                <span class="mono" id="hero-showcase-slug">cromosoma://ecommerce-edge.ag</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="cycleHeroShowcase()" style="padding:0.22rem 0.6rem; font-size:0.72rem">
+                ↻ Rotar Stack
+            </button>
+        </div>
+        <div id="hero-topology-nodes" class="topo-stack-flow"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.9rem; padding-top:0.75rem; border-top:1px solid var(--border); font-size:0.75rem">
+            <span style="color:var(--text-muted)">Haz clic en cualquier nodo para inspeccionar sus métricas</span>
+            <span id="hero-showcase-fitness" class="pill pill-emerald mono">Fit 0.8942</span>
+        </div>
+    </div>
+    </details>
+
+    <div class="panel-card" style="margin-bottom: 1.65rem">
+        <h3 style="margin-bottom:0.3rem">Comparar dos tecnologías</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem">
+            Selecciona un par para consultar su puntuación de compatibilidad.
+        </p>
+        <div class="compat-tester">
+            <div>
+                <label class="field-label" for="compat-sel-a">Tecnología A</label>
+                <select id="compat-sel-a"></select>
+            </div>
+            <div>
+                <label class="field-label" for="compat-sel-b">Tecnología B</label>
+                <select id="compat-sel-b"></select>
+            </div>
+            <button type="button" id="btn-test-compat" class="btn btn-primary">Evaluar compatibilidad</button>
+        </div>
+        <div id="compat-result" class="compat-result-box" aria-live="polite"></div>
+    </div>
+
+    <div class="panel-card">
+        <div class="catalog-filters">
+            <div>
+                <label class="field-label" for="cat-search">Buscar tecnología, capa o lenguaje</label>
+                <input type="text" id="cat-search" placeholder="Ej. Next.js, FastAPI, PostgreSQL, Prisma, Go...">
+            </div>
+            <div>
+                <label class="field-label" for="cat-group-filter">Capa Arquitectónica</label>
+                <select id="cat-group-filter">
+                    <option value="ALL">Todas las capas ({{ total_capas }})</option>
+                    <option value="Frontend">Capa Frontend</option>
+                    <option value="Backend">Capa Backend</option>
+                    <option value="Infraestructura">Infraestructura (BD &amp; Cloud)</option>
+                    <option value="Módulos Opcionales">Módulos Especializados Opcionales</option>
+                </select>
+            </div>
+            <div>
+                <label class="field-label" for="cat-sort">Ordenar por</label>
+                <select id="cat-sort">
+                    <option value="popularidad">Mayor Popularidad</option>
+                    <option value="talento">Mayor Oferta de Talento</option>
+                    <option value="mantenimiento">Mayor Mantenimiento Activo</option>
+                    <option value="tendencia">Mayor Tendencia Futura</option>
+                    <option value="estrellas_github">Más Estrellas en GitHub</option>
+                    <option value="so_usada">Más Usadas en Stack Overflow</option>
+                    <option value="ram_asc">Menor Huella de Memoria</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem">
+            <span style="font-size:0.8rem; color:var(--text-muted)" id="cat-count-label" aria-live="polite">Cargando catálogo...</span>
+            <button type="button" id="btn-reset-catalog" class="btn btn-ghost btn-sm" onclick="resetCatalogFilters()" style="display:none">Limpiar filtros</button>
+        </div>
+
+        <div class="table-scroll" tabindex="0">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tecnología</th>
+                        <th>Categoría</th>
+                        <th>Popularidad</th>
+                        <th>Mantenimiento</th>
+                        <th>Talento</th>
+                        <th>Tendencia</th>
+                        <th>Evidencia Dataset</th>
+                        <th>Footprint Base</th>
+                        <th>Fuente</th>
+                    </tr>
+                </thead>
+                <tbody id="catalog-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</section>

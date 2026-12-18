@@ -10,9 +10,9 @@ const SEEDED_KEY = 'optastek_seeded_v2';
 const MAX_HISTORY = 25;
 
 const VIEW_TITLES = {
-    landing: 'Resumen & Proyecto',
-    optimizer: 'Estudio Evolutivo (AG)',
-    results: 'Blueprint & Resultados',
+    landing: 'Inicio',
+    optimizer: 'Optimizador',
+    results: 'Resultados',
     catalog: 'Catálogo & Matriz de Compatibilidad',
     history: 'Historial & Comparador de Escenarios',
 };
@@ -91,12 +91,13 @@ const STATE = {
 document.addEventListener('DOMContentLoaded', async () => {
     injectDomainIcons();
     renderHeroShowcase();
-    initNavigation();
+
     initFormControls();
     initGlobalShortcuts();
     // Precargar catálogo en segundo plano para inspector instantáneo y Ctrl+K
     loadCatalog();
-    await initHistory();
+    const ready = initHistory();
+    initNavigation(ready);
 
     window.addEventListener('resize', () => {
         if (STATE.currentView === 'results' && STATE.currentResult) {
@@ -164,7 +165,7 @@ function renderHeroShowcase() {
                     ${renderTechLogoHtml(n)}
                     <span style="min-width:0">
                         <span style="display:block; font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; font-weight:700; letter-spacing:0.05em">${escapeHtml(n.capa)}</span>
-                        <span style="display:block; font-size:0.92rem; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${escapeHtml(n.nombre)}</span>
+                        <span style="display:block; font-size:0.92rem; font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${escapeHtml(n.nombre)}</span>
                     </span>
                 </span>
                 <span class="pill pill-muted mono" style="font-size:0.68rem">${escapeHtml(n.meta)}</span>
@@ -180,36 +181,12 @@ function cycleHeroShowcase() {
 }
 
 /* ---------------- NAVEGACIÓN APP SHELL ---------------- */
-function initNavigation() {
-    document.querySelectorAll('[data-nav]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const target = btn.getAttribute('data-nav');
-            closeMobileSidebar();
-            switchView(target);
-        });
-    });
-
-    const hash = window.location.hash.replace('#', '');
-    const mapHash = { inicio: 'landing', optimizador: 'optimizer', resultados: 'results', catalogo: 'catalog', historial: 'history' };
-    if (mapHash[hash]) {
-        switchView(mapHash[hash]);
+async function switchView(viewName) {
+    const request = ++pendingNavigation;
+    if (viewName === 'results' && !STATE.currentResult && !STATE.history.length) {
+        await historyReady;
+        if (request !== pendingNavigation) return;
     }
-}
-
-function toggleMobileSidebar() {
-    const sb = document.getElementById('app-sidebar');
-    const bd = document.getElementById('sidebar-mobile-backdrop');
-    const open = sb?.classList.toggle('mobile-open');
-    bd?.classList.toggle('open', Boolean(open));
-}
-
-function closeMobileSidebar() {
-    document.getElementById('app-sidebar')?.classList.remove('mobile-open');
-    document.getElementById('sidebar-mobile-backdrop')?.classList.remove('open');
-}
-
-function switchView(viewName) {
     if (viewName === 'results' && !STATE.currentResult) {
         if (STATE.history.length > 0) {
             STATE.currentResult = STATE.history[0];
@@ -226,22 +203,14 @@ function switchView(viewName) {
         sec.classList.toggle('active', sec.id === `view-${viewName}`);
     });
     document.querySelectorAll('.nav-btn[data-nav]').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-nav') === viewName);
+        if (btn.dataset.nav === viewName) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
     });
 
-    const bcTitle = document.getElementById('bc-view-title');
-    if (bcTitle) bcTitle.textContent = VIEW_TITLES[viewName] || 'OptaStek';
+    showRoute(viewName);
 
-    const revHash = { landing: 'inicio', optimizer: 'optimizador', results: 'resultados', catalog: 'catalogo', history: 'historial' };
-    if (revHash[viewName]) {
-        history.replaceState(null, '', `#${revHash[viewName]}`);
-    }
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    if (viewName === 'catalog') {
-        if (!STATE.catalogData) loadCatalog();
-        else renderCatalogTable();
+    if (viewName === 'catalog' && STATE.catalogData) {
+        renderCatalogTable();
     }
     if (viewName === 'results' && STATE.currentResult) {
         requestAnimationFrame(() => renderCharts(STATE.currentResult));
@@ -251,43 +220,13 @@ function switchView(viewName) {
     }
 }
 
-function updateActiveProjectHeaderChip() {
-    const chip = document.getElementById('header-active-project');
-    const txt = document.getElementById('header-active-project-text');
-    const dot = document.getElementById('nav-results-dot');
-    const proj = STATE.currentResult || STATE.history[0];
-    if (proj && proj.top_3 && proj.top_3[0]) {
-        chip?.classList.add('visible');
-        if (txt) txt.textContent = `${proj.nombre_proyecto} (${proj.top_3[0].metrics.aptitud.toFixed(3)})`;
-        if (dot) dot.style.display = 'inline-block';
-    } else {
-        chip?.classList.remove('visible');
-        if (dot) dot.style.display = 'none';
-    }
-}
-
-/* ---------------- CONTROLES DEL OPTIMIZADOR Y DOMINIOS ---------------- */
 function initFormControls() {
     const usrInput = document.getElementById('usuarios_concurrentes');
     const usrRange = document.getElementById('usuarios_range');
     const scaleBadge = document.getElementById('escala_badge');
     const selectTipo = document.getElementById('tipo_sistema');
 
-    // Selector visual de dominios sincronizado
-    document.querySelectorAll('.domain-tile[data-domain-id]').forEach(tile => {
-        tile.addEventListener('click', () => {
-            const domId = tile.getAttribute('data-domain-id');
-            selectDomainTile(domId);
-            updateLiveConfigSummary();
-        });
-    });
-
-    if (selectTipo) {
-        selectTipo.addEventListener('change', () => {
-            selectDomainTile(selectTipo.value);
-            updateLiveConfigSummary();
-        });
-    }
+    selectTipo.addEventListener('change', updateLiveConfigSummary);
 
     const updateScaleLabel = (val) => {
         const n = parseInt(val, 10) || 100;
@@ -345,6 +284,7 @@ function initFormControls() {
             try {
                 const preset = JSON.parse(card.getAttribute('data-preset'));
                 const runNow = card.getAttribute('data-autorun') === 'true';
+                document.getElementById('templates').open = false;
                 applyPresetToForm(preset);
                 if (runNow) {
                     switchView('optimizer');
@@ -370,16 +310,6 @@ function initFormControls() {
     updateLiveConfigSummary();
 }
 
-function selectDomainTile(domId) {
-    const selectTipo = document.getElementById('tipo_sistema');
-    if (selectTipo) selectTipo.value = domId;
-    document.querySelectorAll('.domain-tile[data-domain-id]').forEach(tile => {
-        const active = tile.getAttribute('data-domain-id') === domId;
-        tile.classList.toggle('active', active);
-        tile.setAttribute('aria-checked', active ? 'true' : 'false');
-    });
-}
-
 function updateLiveConfigSummary() {
     const el = document.getElementById('live-config-summary');
     if (!el) return;
@@ -398,7 +328,7 @@ function applyPresetToForm(cfg) {
     };
 
     setVal('nombre_proyecto', cfg.nombre_proyecto || cfg.nombre || 'Proyecto OptaStek');
-    selectDomainTile(cfg.tipo_sistema || 'e-commerce');
+    document.getElementById('tipo_sistema').value = cfg.tipo_sistema || 'e-commerce';
     setVal('usuarios_concurrentes', cfg.usuarios_concurrentes || 1000);
     document.getElementById('usuarios_concurrentes')?.dispatchEvent(new Event('input'));
 
@@ -425,6 +355,7 @@ function applyPresetToForm(cfg) {
 /* ---------------- EJECUCIÓN ASÍNCRONA DEL AG ---------------- */
 async function submitOptimization() {
     const overlay = document.getElementById('loading-overlay');
+    if (overlay?.classList.contains('active')) return;
     overlay?.classList.add('active');
 
     const reqs = {};
@@ -479,6 +410,7 @@ async function submitOptimization() {
 /* ---------------- DASHBOARD DE RESULTADOS Y PODIO TOPOLÓGICO ---------------- */
 function renderResults(res) {
     if (!res || !res.top_3 || !res.top_3.length) return;
+    updateResultLink();
     const cfg = res.config || {};
 
     document.getElementById('res-title').textContent = res.nombre_proyecto || 'Resultados de Optimización';
@@ -496,6 +428,7 @@ function renderResults(res) {
 
     // Renderizar arquitectura activa del podio (#1 por defecto)
     renderPodiumSelection(res, STATE.selectedPodiumIdx);
+    renderChartTables(res);
 
     // Tabla Comparativa Top 3 con Logos Oficiales
     const t1 = res.top_3[0];
@@ -511,10 +444,10 @@ function renderResults(res) {
             return `<span style="color:var(--text-muted); font-size:0.8rem"><em>Omitida (Parsimonia)</em></span>`;
         }
         return `
-            <span class="tech-inline-cell" onclick="openTechInspector(${catIdx}, ${idGen})" title="Inspeccionar ${escapeHtml(nombre)}">
+            <button type="button" class="tech-inline-cell" onclick="openTechInspector(${catIdx}, ${idGen})" title="Inspeccionar ${escapeHtml(nombre)}">
                 ${renderTechLogoHtml({ nombre, icono_url: icono, color_marca: color }, 'sm')}
                 <strong style="color:${highlightColor}">${escapeHtml(nombre)}</strong>
-            </span>
+            </button>
         `;
     };
 
@@ -524,9 +457,9 @@ function renderResults(res) {
                 <strong>${escapeHtml(row.categoria)}</strong>
                 <div style="font-size:0.71rem; color:var(--text-muted)">${escapeHtml(row.grupo)}</div>
             </td>
-            <td>${renderCompCell(row.lugar_1, row.icono_1, row.color_1, row.categoria_idx, row.id_1, '#34d399')}</td>
-            <td>${renderCompCell(row.lugar_2, row.icono_2, row.color_2, row.categoria_idx, row.id_2, row.lugar_2 !== row.lugar_1 ? '#7dd3fc' : 'var(--text-secondary)')}</td>
-            <td>${renderCompCell(row.lugar_3, row.icono_3, row.color_3, row.categoria_idx, row.id_3, row.lugar_3 !== row.lugar_1 ? '#ff9478' : 'var(--text-secondary)')}</td>
+            <td>${renderCompCell(row.lugar_1, row.icono_1, row.color_1, row.categoria_idx, row.id_1, 'var(--emerald)')}</td>
+            <td>${renderCompCell(row.lugar_2, row.icono_2, row.color_2, row.categoria_idx, row.id_2, row.lugar_2 !== row.lugar_1 ? 'var(--secondary)' : 'var(--text-secondary)')}</td>
+            <td>${renderCompCell(row.lugar_3, row.icono_3, row.color_3, row.categoria_idx, row.id_3, row.lugar_3 !== row.lugar_1 ? 'var(--primary)' : 'var(--text-secondary)')}</td>
         </tr>
     `).join('');
 
@@ -540,8 +473,7 @@ function renderResults(res) {
     `;
     document.getElementById('comparative-tbody').innerHTML = compRows;
 
-    renderPerLibraryTable(res, STATE.selectedLibTab);
-    updateActiveProjectHeaderChip();
+    selectLibReportTab(STATE.selectedLibTab);
     renderCharts(res);
 }
 
@@ -560,7 +492,7 @@ function renderPodiumSelection(res, idx) {
     document.querySelectorAll('.podium-btn[data-podium-idx]').forEach(btn => {
         const active = parseInt(btn.getAttribute('data-podium-idx'), 10) === idx;
         btn.classList.toggle('active', active);
-        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
 
     const rankNames = ['ARQUITECTURA GANADORA • 1ER LUGAR (ORO)', 'ALTERNATIVA COMPETITIVA • 2DO LUGAR (PLATA)', 'ALTERNATIVA DIVERSA • 3ER LUGAR (BRONCE)'];
@@ -648,7 +580,9 @@ function renderPodiumSelection(res, idx) {
 function selectLibReportTab(idx) {
     STATE.selectedLibTab = idx;
     document.querySelectorAll('[data-lib-tab]').forEach(btn => {
-        btn.classList.toggle('active', parseInt(btn.getAttribute('data-lib-tab'), 10) === idx);
+        const active = Number(btn.dataset.libTab) === idx;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active);
     });
     if (STATE.currentResult) {
         renderPerLibraryTable(STATE.currentResult, idx);
@@ -663,7 +597,7 @@ function renderPerLibraryTable(res, idx) {
     tbody.innerHTML = target.librerias.map(lib => {
         if (!lib.activa) {
             return `
-                <tr style="opacity: 0.58">
+                <tr>
                     <td><strong>${escapeHtml(lib.categoria)}</strong></td>
                     <td><em>${escapeHtml(lib.nombre)}</em></td>
                     <td colspan="6"><span class="pill pill-muted">Omitida por regla de parsimonia (0 MB RAM / 0 KB Heap extra)</span></td>
@@ -681,13 +615,13 @@ function renderPerLibraryTable(res, idx) {
                     <div style="font-size:0.71rem; color:var(--text-muted)">${escapeHtml(lib.grupo)}</div>
                 </td>
                 <td>
-                    <div class="tech-inline-cell" onclick="openTechInspectorByName('${escapeHtml(lib.nombre).replace(/'/g, "\\'")}', ${lib.categoria_idx})">
+                    <button type="button" class="tech-inline-cell" onclick="openTechInspectorByName('${escapeHtml(lib.nombre).replace(/'/g, "\\'")}', ${lib.categoria_idx})">
                         ${renderTechLogoHtml(lib, 'sm')}
                         <div>
                             <strong>${escapeHtml(lib.nombre)}</strong>
                             <div class="mono" style="font-size:0.71rem; color:var(--text-muted)">${rawStats.join(' • ') || escapeHtml(lib.lenguaje)}</div>
                         </div>
-                    </div>
+                    </button>
                 </td>
                 <td>${formatScorePill(lib.popularidad)}</td>
                 <td>
@@ -909,9 +843,9 @@ function renderCommandResults(query) {
     const results = [];
 
     const navActions = [
-        { title: 'Ir a Resumen & Proyecto (Landing)', tag: 'Vista', action: () => { closeCommandPalette(); switchView('landing'); } },
-        { title: 'Abrir Estudio Evolutivo (Configurar AG)', tag: 'Vista', action: () => { closeCommandPalette(); switchView('optimizer'); } },
-        { title: 'Ver Blueprint & Resultados Activos', tag: 'Vista', action: () => { closeCommandPalette(); switchView('results'); } },
+        { title: 'Ir a Inicio', tag: 'Vista', action: () => { closeCommandPalette(); switchView('landing'); } },
+        { title: 'Abrir optimizador', tag: 'Vista', action: () => { closeCommandPalette(); switchView('optimizer'); } },
+        { title: 'Ver Resultados Activos', tag: 'Vista', action: () => { closeCommandPalette(); switchView('results'); } },
         { title: 'Explorar Catálogo y Simulador de Compatibilidad', tag: 'Vista', action: () => { closeCommandPalette(); switchView('catalog'); } },
         { title: 'Abrir Historial Local y Comparador de Escenarios', tag: 'Vista', action: () => { closeCommandPalette(); switchView('history'); } },
     ];
@@ -980,6 +914,7 @@ function highlightCmdkItem() {
 function openDiagramModal() {
     STATE.lastFocusedElement = document.activeElement;
     document.getElementById('diagram-modal')?.classList.add('open');
+    document.querySelector('#diagram-modal button').focus();
 }
 
 function closeDiagramModal() {
@@ -990,6 +925,33 @@ function closeDiagramModal() {
 }
 
 /* ---------------- GRÁFICAS INTERACTIVAS HIDPI CANVAS ---------------- */
+const RADAR_AXES = [
+    { key: 'compatibilidad', label: 'Compatibilidad' },
+    { key: 'popularidad', label: 'Popularidad' },
+    { key: 'mantenimiento', label: 'Mantenimiento' },
+    { key: 'tendencia', label: 'Tendencia' },
+    { key: 'talento', label: 'Talento' },
+    { key: 'coincidencia_req', label: 'Requerimientos' },
+    { key: 'seguridad', label: 'Seguridad' },
+];
+
+function renderChartTables(res) {
+    const rows = (id, data) => {
+        const body = document.getElementById(id);
+        body.replaceChildren();
+        for (const [label, ...values] of data) {
+            const row = body.insertRow();
+            const header = document.createElement('th');
+            header.scope = 'row';
+            header.textContent = label;
+            row.append(header);
+            for (const value of values) row.insertCell().textContent = Number(value).toFixed(4);
+        }
+    };
+    rows('evolution-values', (res.historial || []).map(d => [d.generacion, d.mejor_aptitud, d.promedio]));
+    rows('radar-values', RADAR_AXES.map(axis => [axis.label, ...res.top_3.map(entry => entry.metrics[axis.key] || 0)]));
+}
+
 function renderCharts(res) {
     drawEvolutionCanvas(document.getElementById('canvas-evolution'), res.historial || [], res.gen_convergencia);
     drawRadarCanvas(document.getElementById('canvas-radar'), res.top_3 || []);
@@ -1126,8 +1088,8 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
             tooltip.style.top = `${ev.clientY - 30}px`;
             tooltip.innerHTML =
                 `<strong class="mono">Generación ${closest.d.generacion}</strong><br>` +
-                `Mejor: <span class="mono" style="color:#ff7b54">${closest.d.mejor_aptitud.toFixed(4)}</span><br>` +
-                `Promedio: <span class="mono" style="color:#38bdf8">${closest.d.promedio.toFixed(4)}</span>`;
+                `Mejor: <span class="mono" style="color:var(--primary)">${closest.d.mejor_aptitud.toFixed(4)}</span><br>` +
+                `Promedio: <span class="mono" style="color:var(--secondary)">${closest.d.promedio.toFixed(4)}</span>`;
         } else if (tooltip) {
             tooltip.style.display = 'none';
         }
@@ -1141,16 +1103,7 @@ function drawRadarCanvas(canvas, top3) {
     const { ctx, w, h } = setup;
     ctx.clearRect(0, 0, w, h);
 
-    const axes = [
-        { key: 'compatibilidad', label: 'Compatibilidad' },
-        { key: 'popularidad', label: 'Popularidad' },
-        { key: 'mantenimiento', label: 'Mantenimiento' },
-        { key: 'tendencia', label: 'Tendencia' },
-        { key: 'talento', label: 'Talento' },
-        { key: 'coincidencia_req', label: 'Requerimientos' },
-        { key: 'seguridad', label: 'Seguridad' },
-    ];
-
+    const axes = RADAR_AXES;
     const cx = w / 2;
     const cy = h / 2 + 14;
     const radius = Math.min(w * 0.24, h * 0.30);
@@ -1246,8 +1199,7 @@ async function loadCatalog() {
             const el = document.getElementById(id);
             if (el && !el.dataset.bound) {
                 el.dataset.bound = '1';
-                el.addEventListener('input', renderCatalogTable);
-                el.addEventListener('change', renderCatalogTable);
+                el.addEventListener(id === 'cat-search' ? 'input' : 'change', renderCatalogTable);
             }
         });
     } catch (err) {
@@ -1312,7 +1264,7 @@ async function evaluatePairCompatibility() {
             </div>
             <div style="display:flex; align-items:center; gap:0.85rem">
                 <span class="pill ${cls}" style="font-size:0.82rem; padding:0.28rem 0.75rem">${escapeHtml(data.nivel)}</span>
-                <span class="mono" style="font-size:1.55rem; font-weight:800; color:#fff">${pct}%</span>
+                <span class="mono" style="font-size:1.55rem; font-weight:800; color:var(--text-main)">${pct}%</span>
             </div>
         `;
     } catch (e) {
@@ -1366,13 +1318,13 @@ function renderCatalogTable() {
     tbody.innerHTML = items.map(t => `
         <tr onclick="openTechInspector(${t.categoria_idx}, ${t.id_gen})" style="cursor:pointer" title="Ver ficha completa de ${escapeHtml(t.nombre)}">
             <td>
-                <div class="tech-inline-cell">
+                <button type="button" class="tech-inline-cell">
                     ${renderTechLogoHtml(t, 'sm')}
                     <div>
                         <strong>${escapeHtml(t.nombre)}</strong>
                         <div style="font-size:0.72rem; color:var(--text-muted)">${escapeHtml(t.lenguaje)}</div>
                     </div>
-                </div>
+                </button>
             </td>
             <td>
                 <span>${escapeHtml(t.categoria)}</span>
@@ -1405,18 +1357,17 @@ async function initHistory() {
     }
 
     updateHistoryBadge();
-    updateActiveProjectHeaderChip();
 
-    if (STATE.history.length === 0 && !localStorage.getItem(SEEDED_KEY)) {
+    if (STATE.history.length === 0) {
+        try { if (localStorage.getItem(SEEDED_KEY)) return; } catch { return; }
         try {
             const resp = await fetch('/api/examples');
             if (resp.ok) {
                 const examples = await resp.json();
-                if (Array.isArray(examples) && examples.length > 0) {
+                if (!STATE.history.length && Array.isArray(examples) && examples.length > 0) {
                     STATE.history = examples;
                     persistHistory();
                     localStorage.setItem(SEEDED_KEY, '1');
-                    updateActiveProjectHeaderChip();
                 }
             }
         } catch (err) {
@@ -1436,7 +1387,6 @@ function persistHistory() {
         console.error('Error en localStorage:', err);
     }
     updateHistoryBadge();
-    updateActiveProjectHeaderChip();
 }
 
 function saveProjectToHistory(result) {
@@ -1444,7 +1394,15 @@ function saveProjectToHistory(result) {
     persistHistory();
 }
 
+function updateResultLink() {
+    const project = STATE.currentResult || STATE.history[0];
+    const link = document.querySelector('nav [data-nav="results"]');
+    const fitness = project?.top_3?.[0]?.metrics?.aptitud;
+    link.title = fitness != null ? project.nombre_proyecto + ' · Aptitud ' + fitness.toFixed(3) : 'Resultados';
+}
+
 function updateHistoryBadge() {
+    updateResultLink();
     const badge = document.getElementById('history-count-badge');
     if (badge) badge.textContent = STATE.history.length;
 }
@@ -1482,7 +1440,7 @@ function renderHistoryView() {
                     <div style="display:flex; align-items:center; gap:0.6rem; min-width:0">
                         <span class="preset-icon">${DOMAIN_SVGS[cfg.tipo_sistema] || DOMAIN_SVGS['saas']}</span>
                         <div style="min-width:0">
-                            <h3 style="font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${escapeHtml(proj.nombre_proyecto)}</h3>
+                            <h3 style="font-size:1rem; overflow-wrap:anywhere">${escapeHtml(proj.nombre_proyecto)}</h3>
                             <span class="mono" style="font-size:0.72rem; color:var(--text-muted)">
                                 ${escapeHtml(proj.fecha || '')} • ${(cfg.tipo_sistema || '').toUpperCase()}
                             </span>
@@ -1510,7 +1468,7 @@ function renderHistoryView() {
                     <div style="display:flex; gap:0.4rem; flex-wrap:wrap">
                         <button type="button" class="btn btn-primary btn-sm" onclick="openSavedProject('${proj.id}')">Abrir</button>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="cloneSavedProjectToForm('${proj.id}')">Editar</button>
-                        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleCompareProject('${proj.id}')">
+                        <button type="button" class="btn btn-ghost btn-sm" data-compare="${escapeHtml(proj.id)}" aria-pressed="${isSelected}" onclick="toggleCompareProject('${proj.id}')">
                             ${isSelected ? '✓ Comparando' : 'Comparar'}
                         </button>
                     </div>
@@ -1542,6 +1500,7 @@ function cloneSavedProjectToForm(id) {
 }
 
 function deleteSavedProject(id) {
+    if (!confirm('¿Eliminar este proyecto del historial local?')) return;
     STATE.history = STATE.history.filter(p => p.id !== id);
     STATE.compareIds = STATE.compareIds.filter(cid => cid !== id);
     persistHistory();
@@ -1550,6 +1509,7 @@ function deleteSavedProject(id) {
 }
 
 function clearAllHistory() {
+    if (!confirm('¿Vaciar todo el historial de este navegador? Esta acción no se puede deshacer.')) return;
     STATE.history = [];
     STATE.compareIds = [];
     persistHistory();
@@ -1564,7 +1524,10 @@ function toggleCompareProject(id) {
         if (STATE.compareIds.length >= 2) STATE.compareIds.shift();
         STATE.compareIds.push(id);
     }
+    const buttons = [...document.querySelectorAll('[data-compare]')];
+    const index = buttons.findIndex(btn => btn.dataset.compare === id);
     renderHistoryView();
+    document.querySelectorAll('[data-compare]')[index]?.focus({preventScroll:true});
 }
 
 function renderComparisonPanel() {
@@ -1598,10 +1561,10 @@ function renderComparisonPanel() {
         const diff = nA !== nB;
 
         const cellA = lA && lA.activa
-            ? `<span class="tech-inline-cell">${renderTechLogoHtml(lA, 'sm')}<strong style="color:${diff ? '#7dd3fc' : 'var(--text-secondary)'}">${escapeHtml(nA)}</strong></span>`
+            ? `<span class="tech-inline-cell">${renderTechLogoHtml(lA, 'sm')}<strong style="color:${diff ? 'var(--secondary)' : 'var(--text-secondary)'}">${escapeHtml(nA)}</strong></span>`
             : `<span style="color:var(--text-muted)">${escapeHtml(nA)}</span>`;
         const cellB = lB && lB.activa
-            ? `<span class="tech-inline-cell">${renderTechLogoHtml(lB, 'sm')}<strong style="color:${diff ? '#ff9478' : 'var(--text-secondary)'}">${escapeHtml(nB)}</strong></span>`
+            ? `<span class="tech-inline-cell">${renderTechLogoHtml(lB, 'sm')}<strong style="color:${diff ? 'var(--primary)' : 'var(--text-secondary)'}">${escapeHtml(nB)}</strong></span>`
             : `<span style="color:var(--text-muted)">${escapeHtml(nB)}</span>`;
 
         rows += `
@@ -1614,7 +1577,7 @@ function renderComparisonPanel() {
     }
 
     box.innerHTML = `
-        <div class="table-scroll">
+        <div class="table-scroll" tabindex="0">
             <table class="data-table">
                 <thead>
                     <tr>
@@ -1647,9 +1610,15 @@ function renderComparisonPanel() {
 }
 
 /* ---------------- EXPORTACIÓN Y HELPERS ---------------- */
-function copyDockerCompose() {
+async function copyDockerCompose() {
     const text = document.getElementById('docker-compose-code')?.textContent || '';
-    navigator.clipboard?.writeText(text);
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch {
+        document.getElementById('docker-compose-code').focus();
+        showToast('No se pudo copiar. Selecciona el texto del manifiesto para copiarlo manualmente.');
+        return;
+    }
     showToast('Manifiesto docker-compose.yml copiado');
 }
 

@@ -1,0 +1,41 @@
+<section id="view-landing" class="view-section active" aria-labelledby="hero-heading">
+    <div class="intro">
+        <div>
+            <div class="eyebrow"><svg viewBox="0 0 24 24"><path d="M4 2c0 12 16 8 16 20M20 2C20 14 4 10 4 22M5 5h14M5 19h14M8 9h8M8 15h8"/></svg>Algoritmos genéticos</div>
+            <h1 id="hero-heading">Encuentra el <em>stack ideal</em> para tu proyecto</h1>
+            <p>Define tus requisitos y compara tres arquitecturas según su compatibilidad, consumo de memoria y facilidad de mantenimiento.</p>
+            <div class="actions">
+                <a class="btn btn-primary btn-lg" href="#optimizador" data-nav="optimizer">Optimizar mi stack <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+                <a class="btn btn-secondary btn-lg" href="#catalogo" data-nav="catalog">Explorar catálogo</a>
+            </div>
+        </div>
+        {% include 'layers.svg' %}
+    </div>
+    <dl class="facts">
+        {% for value, label, path in [
+            (total_opciones,'Tecnologías','M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5'),
+            (total_capas,'Capas de arquitectura','M9 2h6v6H9zM2 16h6v6H2zm14 0h6v6h-6zM12 8v4H5v4m7-4h7v4'),
+            (dataset_summary.stackoverflow_respondents,'Encuestados en Stack Overflow','M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M9 2a4 4 0 1 0 0 8 4 4 0 1 0 0-8M16 3a4 4 0 0 1 0 7m2 5q4 1 4 6'),
+            (dataset_summary.bestofjs_count,'Repositorios de Best of JS','M5 3h15v18H5a2 2 0 0 1 0-4h15M3 19V5q0-2 2-2m4 0v9l3-2 3 2V3')
+        ] %}
+        <div>
+            <dt><svg viewBox="0 0 24 24"><path d="{{ path }}"/></svg>{{ label }}</dt>
+            <dd>{{ "{:,}".format(value) }}</dd>
+        </div>
+        {% endfor %}
+    </dl>
+    <h2>Cómo funciona</h2>
+    <div class="steps">
+        {% for title, body in [
+            ('Define tu proyecto','Elige el tipo de aplicación, la cantidad de usuarios y las funciones que necesitas.'),
+            ('Evalúa combinaciones','El algoritmo cruza y selecciona tecnologías según tus prioridades y los datos del catálogo.'),
+            ('Compara los resultados','Revisa las tres mejores propuestas, inspecciona cada tecnología y exporta tu informe.')
+        ] %}
+        <article><span>0{{ loop.index }}</span><h3>{{ title }}</h3><p>{{ body }}</p></article>
+        {% endfor %}
+    </div>
+    <details>
+        <summary>Metodología, fórmulas y diagrama del problema</summary>
+        {% include 'method.html' %}
+    </details>
+</section>
