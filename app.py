@@ -231,7 +231,7 @@ def _ejecutar_optimizacion(payload: Dict[str, Any]) -> Dict[str, Any]:
     top_3_serializado = []
     for idx, ind in enumerate(top_3):
         reporte_libs = ag.evaluador.generar_reporte_individuo(ind)
-        artefactos = _generar_artefacto_despliegue(reporte_libs, nombre_proyecto) if idx == 0 else {}
+        artefactos = _generar_artefacto_despliegue(reporte_libs, f"{nombre_proyecto} (Top {idx + 1})")
         top_3_serializado.append({
             "lugar": idx + 1,
             "cromosoma": ind.cromosoma,
@@ -243,14 +243,26 @@ def _ejecutar_optimizacion(payload: Dict[str, Any]) -> Dict[str, Any]:
     tabla_comparativa = []
     num_capas = len(limites)
     for i in range(num_capas):
+        info_1 = obtener_info_tec(i, top_3[0].cromosoma[i])
+        info_2 = obtener_info_tec(i, top_3[1].cromosoma[i]) if len(top_3) > 1 else None
+        info_3 = obtener_info_tec(i, top_3[2].cromosoma[i]) if len(top_3) > 2 else None
         tabla_comparativa.append({
             "categoria_idx": i,
             "grupo": CAPAS_INFO[i]["grupo"],
             "opcional": CAPAS_INFO[i]["opcional"],
             "categoria": NOMBRES_CATEGORIAS[i],
-            "lugar_1": obtener_nombre_tec(i, top_3[0].cromosoma[i]),
-            "lugar_2": obtener_nombre_tec(i, top_3[1].cromosoma[i]) if len(top_3) > 1 else "-",
-            "lugar_3": obtener_nombre_tec(i, top_3[2].cromosoma[i]) if len(top_3) > 2 else "-",
+            "id_1": top_3[0].cromosoma[i],
+            "lugar_1": info_1.nombre if info_1 else "-",
+            "icono_1": info_1.icono_url if info_1 else "",
+            "color_1": info_1.color_marca if info_1 else "#38bdf8",
+            "id_2": top_3[1].cromosoma[i] if len(top_3) > 1 else 0,
+            "lugar_2": info_2.nombre if info_2 else "-",
+            "icono_2": info_2.icono_url if info_2 else "",
+            "color_2": info_2.color_marca if info_2 else "#38bdf8",
+            "id_3": top_3[2].cromosoma[i] if len(top_3) > 2 else 0,
+            "lugar_3": info_3.nombre if info_3 else "-",
+            "icono_3": info_3.icono_url if info_3 else "",
+            "color_3": info_3.color_marca if info_3 else "#38bdf8",
         })
 
     # Encontrar generación de convergencia (99.5% del fitness final alcanzado)
@@ -391,7 +403,11 @@ def api_compatibility():
 
     return jsonify({
         "tec_a": tec_a.nombre,
+        "icono_a": tec_a.icono_url,
+        "color_a": tec_a.color_marca,
         "tec_b": tec_b.nombre,
+        "icono_b": tec_b.icono_url,
+        "color_b": tec_b.color_marca,
         "score": round(score, 4),
         "nivel": nivel,
     })

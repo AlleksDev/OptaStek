@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resultados de Stack — OptaStek</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -13,11 +14,11 @@
         try {
             const res = {{ resultado_json | tojson }};
             if (res && res.id) {
-                const key = 'optastek_projects_v1';
+                const key = 'optastek_projects_v2';
                 const prev = JSON.parse(localStorage.getItem(key) || '[]');
                 const next = [res, ...prev.filter(p => p.id !== res.id)].slice(0, 25);
                 localStorage.setItem(key, JSON.stringify(next));
-                localStorage.setItem('optastek_seeded_v1', '1');
+                localStorage.setItem('optastek_seeded_v2', '1');
                 window.location.replace('/#resultados');
             }
         } catch (e) {}
