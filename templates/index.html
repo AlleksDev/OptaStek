@@ -3,73 +3,718 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OPTastek - Selector de Stack</title>
+    <title>OptaStek — Selección Óptima de Stack Tecnológico con Algoritmos Genéticos</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>OptaStek</h1>
-            <p>Sistema de Selección Óptima de Stack Tecnológico mediante Algoritmos Genéticos</p>
-        </header>
 
-        <form action="/run" method="POST" class="ag-form">
-            <div class="form-row-two">
-                <section class="card">
-                    <h2>Configuración del Proyecto</h2>
-                    <div class="input-group">
-                        <label for="tipo_sistema">Tipo de Sistema:</label>
-                        <select id="tipo_sistema" name="tipo_sistema" required>
-                            <option value="e-commerce">E-commerce</option>
-                            <option value="erp">Sistema ERP</option>
-                            <option value="blog">Blog / CMS</option>
-                            <option value="red_social">Red Social</option>
-                            <option value="saas">Plataforma SAAS</option>
-                            <option value="crm">Sistema CRM</option>
-                            <option value="productividad">Aplicación de Productividad</option>
-                            <option value="marketplace">Marketplace</option>
-                            <option value="educativo">Portal Educativo</option>
-                            <option value="dashboard">Dashboard / Analytics</option>
-                            <option value="tickets">Sistema de Tickets</option>
-                            <option value="movil">Aplicación Móvil</option>
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" data-nav="landing">
+                <div class="brand-mark">OS</div>
+                <div class="brand-text">
+                    <span class="brand-title">OptaStek</span>
+                    <span class="brand-sub">Arquitectura Evolutiva con IA</span>
+                </div>
+            </a>
+
+            <div class="nav-links">
+                <button type="button" class="nav-btn active" data-nav="landing">Inicio &amp; Proyecto</button>
+                <button type="button" class="nav-btn" data-nav="optimizer">Optimizador AG</button>
+                <button type="button" class="nav-btn" data-nav="results">Resultados</button>
+                <button type="button" class="nav-btn" data-nav="catalog">Catálogo &amp; Dataset</button>
+                <button type="button" class="nav-btn" data-nav="history">
+                    Historial <span id="history-count-badge" class="nav-badge">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="app-shell">
+
+        <!-- =====================================================================
+             VISTA 1: LANDING / EXPLICACIÓN DEL PROYECTO
+             ===================================================================== -->
+        <section id="view-landing" class="view-section active">
+            <div class="hero-panel">
+                <span class="hero-eyebrow">Inteligencia Artificial • Algoritmos Genéticos Multi-Objetivo</span>
+                <div class="hero-grid">
+                    <div>
+                        <h1 class="hero-title">
+                            Diseña el <span class="accent">Stack Tecnológico Óptimo</span> con datos reales de la industria
+                        </h1>
+                        <p class="hero-desc">
+                            <strong>OptaStek</strong> elimina la subjetividad al elegir frameworks, librerías, bases de datos y nube.
+                            Mediante evolución genética y métricas extraídas de <strong>Stack Overflow Survey</strong>,
+                            <strong>State of JS</strong> y <strong>Best of JS</strong>, encuentra ecosistemas compatibles,
+                            mantenibles, con talento disponible y consumo eficiente de memoria.
+                        </p>
+                        <div class="hero-cta">
+                            <button type="button" class="btn btn-primary btn-lg" data-nav="optimizer">
+                                Configurar Nuevo Proyecto →
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-lg" data-nav="catalog">
+                                Explorar Base de Conocimientos
+                            </button>
+                            <button type="button" class="btn btn-ghost btn-lg" data-nav="history">
+                                Ver Historial Guardado
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="stats-bento">
+                        <div class="stat-tile">
+                            <div class="stat-num coral">{{ "{:,}".format(dataset_summary.stackoverflow_respondents) }}</div>
+                            <div class="stat-label">Desarrolladores analizados (Stack Overflow Survey)</div>
+                        </div>
+                        <div class="stat-tile">
+                            <div class="stat-num cyan">{{ "{:,}".format(dataset_summary.bestofjs_count) }}</div>
+                            <div class="stat-label">Repositorios open-source en dataset Best of JS</div>
+                        </div>
+                        <div class="stat-tile">
+                            <div class="stat-num emerald">{{ total_opciones }}</div>
+                            <div class="stat-label">Tecnologías curadas en {{ total_capas }} capas arquitectónicas</div>
+                        </div>
+                        <div class="stat-tile">
+                            <div class="stat-num">7 + RAM</div>
+                            <div class="stat-label">Dimensiones optimizadas + modelo físico de memoria</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROBLEMÁTICA QUE RESUELVE -->
+            <div class="section-head">
+                <div>
+                    <h2>¿Qué problemática resuelve OptaStek?</h2>
+                    <p>La elección manual de decenas de dependencias suele guiarse por modas o sesgos individuales, provocando tres riesgos críticos:</p>
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <article class="panel-card problem-card">
+                    <div class="card-icon-pill">01</div>
+                    <h3>Incompatibilidad de Ecosistemas</h3>
+                    <p>
+                        Combinar librerías que pertenecen a paradigmas o lenguajes conflictivos (ej. routers o UI exclusivos de Vue en React,
+                        u ORMs de Node con backends Python/JVM) genera bloqueos de integración en etapas avanzadas.
+                    </p>
+                </article>
+                <article class="panel-card problem-card cyan">
+                    <div class="card-icon-pill">02</div>
+                    <h3>Hinchazón y Consumo de Memoria (Bloatware)</h3>
+                    <p>
+                        Incluir dependencias redundantes o infraestructura sobredimensionada dispara el Heap JS en el navegador del cliente
+                        y multiplica la memoria RAM requerida por usuario concurrente en el servidor y la base de datos.
+                    </p>
+                </article>
+                <article class="panel-card problem-card amber">
+                    <div class="card-icon-pill">03</div>
+                    <h3>Deuda Técnica Prematura y Escasez de Talento</h3>
+                    <p>
+                        Adoptar librerías con repositorios estancados, vulnerabilidades sin parchear o baja oferta de desarrolladores en el
+                        mercado encarece la contratación, el mantenimiento y compromete la seguridad del sistema.
+                    </p>
+                </article>
+            </div>
+
+            <!-- CÓMO FUNCIONA EL MOTOR EVOLUTIVO -->
+            <div class="section-head">
+                <div>
+                    <h2>¿Cómo funciona el Algoritmo Genético de OptaStek?</h2>
+                    <p>Cada solución candidata (individuo) codifica una arquitectura completa de {{ total_capas }} genes que evoluciona generación tras generación.</p>
+                </div>
+            </div>
+
+            <div class="pipeline-steps">
+                <div class="step-box">
+                    <span class="step-num">PASO 1 • GENOTIPO</span>
+                    <h4>Cromosoma de {{ total_capas }} Capas</h4>
+                    <p>5 capas Frontend, 5 Backend, 2 de Infraestructura (BD + Cloud) y 4 módulos especializados opcionales con regla de parsimonia (0 = omitir).</p>
+                </div>
+                <div class="step-box">
+                    <span class="step-num">PASO 2 • APTITUD</span>
+                    <h4>Evaluación con Datasets</h4>
+                    <p>Evalúa matriz de compatibilidad por pares, commits/releases, encuestas de talento, cobertura de requerimientos y consumo RAM/Heap.</p>
+                </div>
+                <div class="step-box">
+                    <span class="step-num">PASO 3 • SELECCIÓN</span>
+                    <h4>Torneo y Cruza por Bloques</h4>
+                    <p>Selecciona padres mediante torneo y recombina tanto en un punto como por bloques completos (Frontend / Backend / Infra).</p>
+                </div>
+                <div class="step-box">
+                    <span class="step-num">PASO 4 • DIVERSIDAD</span>
+                    <h4>Mutación y Control de Nichos</h4>
+                    <p>Explora alternativas válidas evitando clones para que el Top 3 entregue arquitecturas competitivas y genuinamente distintas.</p>
+                </div>
+                <div class="step-box">
+                    <span class="step-num">PASO 5 • ENTREGA</span>
+                    <h4>Diagnóstico y Despliegue</h4>
+                    <p>Genera gráficas evolutivas y de radar, reporte auditado por librería, historial comparativo y plantilla <code>docker-compose.yml</code>.</p>
+                </div>
+            </div>
+
+            <!-- MODELO MATEMÁTICO Y DIAGRAMA DEL PROBLEMA -->
+            <div class="grid-2">
+                <div class="panel-card">
+                    <h3>Modelo Matemático Multi-Objetivo</h3>
+                    <p>Las funciones de evaluación siguen las ecuaciones formales alimentadas por los datasets del proyecto:</p>
+                    <div class="formula-list">
+                        <div class="formula-item">
+                            <strong>Compatibilidad Ecosistémica (C)</strong>
+                            <code>C = [ Σ m(lib_i, lib_j) / (n(n-1)/2) ] × 0.84^(conflictos_críticos)</code>
+                        </div>
+                        <div class="formula-item">
+                            <strong>Mantenimiento Activo (M) — Best of JS</strong>
+                            <code>m_lib = ( max(0, 1 - días_commit/365) + min(1, releases/12) + ratio_issues ) / 3</code>
+                        </div>
+                        <div class="formula-item">
+                            <strong>Oferta de Talento (T) — Stack Overflow &amp; State of JS</strong>
+                            <code>T_lib = 0.5 × ratio_uso + 0.3 × ratio_demanda + 0.2 × ratio_admiración</code>
+                        </div>
+                        <div class="formula-item">
+                            <strong>Eficiencia de Memoria (Mem) y Parsimonia</strong>
+                            <code>RAM_total = RAM_backend(usuarios) + RAM_db(registros) | Heap_cliente(componentes_UI)</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-card" style="display:flex; flex-direction:column; justify-content:space-between">
+                    <div>
+                        <h3>Árbol de Causa-Efecto del Problema</h3>
+                        <p style="margin-bottom:0.9rem">
+                            Flujo documentado en la investigación del proyecto sobre cómo la falta de criterios cuantitativos conduce a un stack subóptimo:
+                        </p>
+                    </div>
+                    <div style="background:#fff; border-radius:12px; padding:0.75rem; max-height:290px; overflow:auto; text-align:center">
+                        <img src="/diagram_problem.png" alt="Diagrama del Problema OptaStek" style="max-width:100%; height:auto">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ESCENARIOS RÁPIDOS DESDE LA LANDING -->
+            <div class="section-head">
+                <div>
+                    <h2>Prueba un Escenario Arquitectónico en 1 Clic</h2>
+                    <p>Selecciona una plantilla preconfigurada para ejecutar inmediatamente el algoritmo genético y explorar los resultados:</p>
+                </div>
+            </div>
+
+            <div class="presets-grid">
+                {% for p in presets %}
+                <div class="preset-card" data-preset='{{ p | tojson }}' data-autorun="true">
+                    <div>
+                        <h4>{{ p.nombre }}</h4>
+                        <p>{{ p.descripcion }}</p>
+                    </div>
+                    <div class="preset-meta">
+                        <span>{{ "{:,}".format(p.usuarios_concurrentes) }} usrs • {{ p.tipo_sistema | upper }}</span>
+                        <span style="color:var(--primary)">Optimizar ahora →</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             VISTA 2: OPTIMIZADOR (CONFIGURADOR DEL PROYECTO Y DEL AG)
+             ===================================================================== -->
+        <section id="view-optimizer" class="view-section">
+            <div class="section-head">
+                <div>
+                    <h2>Configurador de Proyecto y Motor Evolutivo</h2>
+                    <p>Personaliza los requerimientos arquitectónicos o carga una plantilla rápida para evolucionar tu stack.</p>
+                </div>
+            </div>
+
+            <!-- Barra rápida de plantillas (carga sin autoejecutar) -->
+            <div class="presets-grid" style="margin-bottom: 1.5rem">
+                {% for p in presets %}
+                <div class="preset-card" data-preset='{{ p | tojson }}' data-autorun="false" style="padding:0.95rem 1.1rem">
+                    <div>
+                        <h4 style="font-size:0.9rem">{{ p.nombre }}</h4>
+                        <p style="font-size:0.76rem">{{ "{:,}".format(p.usuarios_concurrentes) }} usuarios • {{ p.generaciones }} gen</p>
+                    </div>
+                    <div class="preset-meta">
+                        <span>Cargar plantilla</span>
+                        <span>↗</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <form id="ag-optimizer-form" action="/run" method="POST">
+                <div class="form-grid">
+                    <!-- Columna 1: Identidad y Escala -->
+                    <div class="panel-card">
+                        <h3 style="margin-bottom: 1.1rem">1. Perfil y Escala del Sistema</h3>
+
+                        <div class="field-group">
+                            <label class="field-label" for="nombre_proyecto">
+                                Nombre del Proyecto <span class="field-hint">Para identificarlo en tu historial</span>
+                            </label>
+                            <input type="text" id="nombre_proyecto" name="nombre_proyecto" value="Plataforma E-Commerce NextGen" placeholder="Ej. ERP Logístico Regional" required>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="tipo_sistema">Tipo de Sistema</label>
+                            <select id="tipo_sistema" name="tipo_sistema" required>
+                                {% for ts in tipos_sistema %}
+                                <option value="{{ ts.id }}">{{ ts.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="usuarios_concurrentes">
+                                Usuarios Concurrentes Estimados
+                                <span id="escala_badge" class="pill pill-cyan">Crecimiento Comercial</span>
+                            </label>
+                            <input type="number" id="usuarios_concurrentes" name="usuarios_concurrentes" value="2500" min="10" max="2000000" required>
+                            <input type="range" id="usuarios_range" min="0" max="100" value="41">
+                        </div>
+
+                        <div class="field-group" style="margin-top:1.1rem">
+                            <label class="req-toggle">
+                                <input type="checkbox" id="incluir_opcionales" name="incluir_opcionales" checked>
+                                <div class="req-info">
+                                    <strong>Evaluar Módulos Especializados Opcionales (16 genes)</strong>
+                                    <span>Incluye Gráficas, WebSockets, Colas Async y Testing QA con penalización automática por sobreingeniería si no se requieren.</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Columna 2: Requerimientos Técnicos -->
+                    <div class="panel-card">
+                        <h3 style="margin-bottom: 1.1rem">2. Requerimientos Técnicos Especiales</h3>
+                        <div class="req-cards-grid">
+                            <label class="req-toggle">
+                                <input type="checkbox" id="req_alta_disponibilidad" name="alta_disponibilidad" value="1" checked>
+                                <div class="req-info">
+                                    <strong>Alta Disponibilidad</strong>
+                                    <span>Uptime 99.9%+, réplicas, tolerancia a fallos</span>
+                                </div>
+                            </label>
+                            <label class="req-toggle">
+                                <input type="checkbox" id="req_tiempo_real" name="tiempo_real" value="1">
+                                <div class="req-info">
+                                    <strong>Tiempo Real (Live)</strong>
+                                    <span>WebSockets, notificaciones o eventos push</span>
+                                </div>
+                            </label>
+                            <label class="req-toggle">
+                                <input type="checkbox" id="req_ssr" name="ssr" value="1" checked>
+                                <div class="req-info">
+                                    <strong>Server-Side Rendering</strong>
+                                    <span>SEO crítico y carga inicial rápida (SSR)</span>
+                                </div>
+                            </label>
+                            <label class="req-toggle">
+                                <input type="checkbox" id="req_multitenant" name="multitenant" value="1">
+                                <div class="req-info">
+                                    <strong>Arquitectura Multitenant</strong>
+                                    <span>Aislamiento multi-empresa / multi-inquilino</span>
+                                </div>
+                            </label>
+                            <label class="req-toggle">
+                                <input type="checkbox" id="req_graphql" name="graphql" value="1">
+                                <div class="req-info">
+                                    <strong>Soporte GraphQL</strong>
+                                    <span>Consultas declarativas tipadas cliente/servidor</span>
+                                </div>
+                            </label>
+                            <label class="req-toggle">
+                                <input type="checkbox" id="req_soporte_offline" name="soporte_offline" value="1">
+                                <div class="req-info">
+                                    <strong>Soporte Offline / Caché</strong>
+                                    <span>Sincronización resiliente sin conexión</span>
+                                </div>
+                            </label>
+                            <label class="req-toggle">
+                                <input type="checkbox" id="req_typescript" name="typescript" value="1" checked>
+                                <div class="req-info">
+                                    <strong>Tipado Estricto</strong>
+                                    <span>TypeScript end-to-end o lenguajes fuertemente tipados</span>
+                                </div>
+                            </label>
+                            <label class="req-toggle">
+                                <input type="checkbox" id="req_autenticacion_oauth" name="autenticacion_oauth" value="1">
+                                <div class="req-info">
+                                    <strong>SSO / OAuth2 / OIDC</strong>
+                                    <span>Federación de identidad empresarial y social</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parámetros del AG y Pesos Multi-Objetivo -->
+                <div class="panel-card" style="margin-bottom: 1.5rem">
+                    <h3 style="margin-bottom: 1rem">3. Hiperparámetros del Algoritmo Genético</h3>
+                    <div class="params-row">
+                        <div class="field-group">
+                            <label class="field-label" for="generaciones">Generaciones</label>
+                            <input type="number" id="generaciones" name="generaciones" value="50" min="10" max="400" required>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="poblacion">Población</label>
+                            <input type="number" id="poblacion" name="poblacion" value="100" min="12" max="400" required>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="prob_cruza">Prob. Cruza</label>
+                            <input type="number" id="prob_cruza" name="prob_cruza" value="0.75" min="0" max="1" step="0.01" required>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="prob_mut_ind">Prob. Mut. Individuo</label>
+                            <input type="number" id="prob_mut_ind" name="prob_mut_ind" value="0.30" min="0" max="1" step="0.01" required>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="prob_mut_gen">Prob. Mut. Gen</label>
+                            <input type="number" id="prob_mut_gen" name="prob_mut_gen" value="0.12" min="0" max="1" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <div class="weights-drawer">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem">
+                            <div>
+                                <strong style="font-size:0.94rem">Prioridades de Optimización (Pesos Multi-Objetivo)</strong>
+                                <span class="field-hint" style="margin-left:0.5rem">Se normalizan automáticamente al 100%</span>
+                            </div>
+                            <div class="weight-profiles">
+                                <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="balanced">Balanceado</button>
+                                <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="low_ram">Mínima RAM / Ligero</button>
+                                <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="talent">Fácil Contratación (Talento)</button>
+                                <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="security">Misión Crítica &amp; Seguridad</button>
+                            </div>
+                        </div>
+
+                        <div class="weights-grid">
+                            {% set pesos_init = [
+                                ('compatibilidad', 'Compatibilidad', 22),
+                                ('coincidencia_req', 'Requerimientos', 18),
+                                ('mantenimiento', 'Mantenimiento', 14),
+                                ('talento', 'Talento Mercado', 14),
+                                ('memoria', 'Eficiencia RAM', 12),
+                                ('popularidad', 'Popularidad', 7),
+                                ('tendencia', 'Tendencia', 6),
+                                ('seguridad', 'Seguridad', 7)
+                            ] %}
+                            {% for key, label, val in pesos_init %}
+                            <div class="weight-box">
+                                <div class="field-label" style="margin-bottom:0.2rem">
+                                    <span>{{ label }}</span>
+                                    <span id="val_w_{{ key }}" style="color:var(--primary)">{{ val }}</span>
+                                </div>
+                                <input type="range" class="weight-slider" id="w_{{ key }}" min="0" max="50" value="{{ val }}">
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="submit-bar">
+                    <div>
+                        <strong>El proyecto se guardará automáticamente en tu Historial local</strong>
+                        <div style="font-size:0.82rem; color:var(--text-muted)">Podrás comparar este escenario frente a otras ejecuciones en cualquier momento.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        Evolucionar Stack Óptimo
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- =====================================================================
+             VISTA 3: RESULTADOS DE LA OPTIMIZACIÓN
+             ===================================================================== -->
+        <section id="view-results" class="view-section">
+            <div class="results-header">
+                <div>
+                    <span class="pill pill-emerald" style="margin-bottom:0.4rem">✓ Guardado en Historial Local</span>
+                    <h2 id="res-title" style="font-size:1.75rem">Resultados de Optimización</h2>
+                    <p id="res-subtitle" style="color:var(--text-muted); font-size:0.9rem"></p>
+                </div>
+                <div class="results-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" data-nav="optimizer">Ajustar Parámetros</button>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="exportCurrentResultMarkdown()">Exportar Markdown</button>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="exportCurrentResultJson()">Exportar JSON</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-nav="history">Comparar en Historial</button>
+                </div>
+            </div>
+
+            <!-- KPIs Principales -->
+            <div class="kpi-strip">
+                <div class="kpi-card">
+                    <div class="kpi-label">Aptitud Global (Top 1)</div>
+                    <div id="kpi-fitness" class="kpi-val" style="color:var(--primary)">0.0000</div>
+                    <div class="kpi-sub">Índice multi-objetivo [0 - 1]</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">RAM Estimada Servidor</div>
+                    <div id="kpi-ram" class="kpi-val" style="color:var(--secondary)">0 MB</div>
+                    <div id="kpi-ram-sub" class="kpi-sub">Backend + Base de Datos</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Footprint JS Cliente</div>
+                    <div id="kpi-heap" class="kpi-val">0 KB</div>
+                    <div class="kpi-sub">Heap inicial + componentes UI</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Integridad Ecosistema</div>
+                    <div id="kpi-conflicts" class="kpi-val" style="color:var(--emerald)">0 Conflictos</div>
+                    <div class="kpi-sub">Validación cruzada por pares</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Convergencia Evolutiva</div>
+                    <div id="kpi-conv" class="kpi-val">Gen -</div>
+                    <div id="kpi-time" class="kpi-sub">Tiempo motor: - ms</div>
+                </div>
+            </div>
+
+            <!-- Stack Ganador por Capas -->
+            <div class="winner-banner">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem">
+                    <div>
+                        <span class="pill pill-coral">ARQUITECTURA GANADORA • 1ER LUGAR</span>
+                        <h3 style="font-size:1.3rem; margin-top:0.4rem">Blueprint Tecnológico Recomendado</h3>
+                    </div>
+                </div>
+
+                <div id="winner-blueprint"></div>
+                <div id="winner-metric-bars" class="metrics-bars-grid"></div>
+            </div>
+
+            <!-- Gráficas Interactivas: Evolución y Spider Radar -->
+            <div class="charts-grid">
+                <div class="panel-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center">
+                        <div>
+                            <h3>Evolución de la Aptitud por Generación</h3>
+                            <p>Convergencia del mejor individuo frente al promedio poblacional</p>
+                        </div>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="downloadCanvasPng('canvas-evolution', 'optastek-evolucion.png')">
+                            Descargar PNG
+                        </button>
+                    </div>
+                    <div class="canvas-wrap">
+                        <canvas id="canvas-evolution" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center">
+                        <div>
+                            <h3>Gráfica de Araña (Top 3 Stacks)</h3>
+                            <p>Comparativa de las 7 variables optimizadas</p>
+                        </div>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="downloadCanvasPng('canvas-radar', 'optastek-radar-top3.png')">
+                            Descargar PNG
+                        </button>
+                    </div>
+                    <div class="canvas-wrap">
+                        <canvas id="canvas-radar" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla Comparativa Top 3 -->
+            <div class="panel-card" style="margin-bottom: 1.75rem">
+                <h3>Tabla Comparativa de los 3 Mejores Individuos</h3>
+                <p>Alternativas arquitectónicas diversas evolucionadas por control de nichos</p>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Capa Tecnológica</th>
+                                <th id="th-top1">1er Lugar</th>
+                                <th id="th-top2">2do Lugar</th>
+                                <th id="th-top3">3er Lugar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparative-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reporte de Métricas por Librería (README Salida #4) -->
+            <div class="panel-card" style="margin-bottom: 1.75rem">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem">
+                    <div>
+                        <h3>Reporte Auditado de Métricas por Librería</h3>
+                        <p>Valores reales extraídos de Best of JS, State of JS y Stack Overflow Survey</p>
+                    </div>
+                    <div class="tabs-bar">
+                        <button type="button" class="tab-btn active" data-lib-tab="0" onclick="selectLibReportTab(0)">1er Lugar</button>
+                        <button type="button" class="tab-btn" data-lib-tab="1" onclick="selectLibReportTab(1)">2do Lugar</button>
+                        <button type="button" class="tab-btn" data-lib-tab="2" onclick="selectLibReportTab(2)">3er Lugar</button>
+                    </div>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Categoría</th>
+                                <th>Tecnología / Adopción</th>
+                                <th>Popularidad</th>
+                                <th>Mantenimiento</th>
+                                <th>Compat. Stack</th>
+                                <th>Vulnerabilidades</th>
+                                <th>Tendencia</th>
+                                <th>Fuente Dataset</th>
+                            </tr>
+                        </thead>
+                        <tbody id="per-lib-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Plantilla docker-compose.yml generada -->
+            <div class="panel-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem">
+                    <div>
+                        <h3>Plantilla Base de Infraestructura (<code>docker-compose.yml</code>)</h3>
+                        <p>Esqueleto de contenedores autogenerado para iniciar el stack ganador</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="copyDockerCompose()">
+                        Copiar docker-compose.yml
+                    </button>
+                </div>
+                <pre id="docker-compose-code" class="code-block"></pre>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             VISTA 4: CATÁLOGO Y EXPLORADOR DEL DATASET
+             ===================================================================== -->
+        <section id="view-catalog" class="view-section">
+            <div class="section-head">
+                <div>
+                    <h2>Base de Conocimientos y Datasets Reales</h2>
+                    <p>Explora las {{ total_opciones }} tecnologías del catálogo y simula su compatibilidad por pares en tiempo real.</p>
+                </div>
+            </div>
+
+            <!-- Simulador Interactivo de Matriz de Compatibilidad -->
+            <div class="panel-card" style="margin-bottom: 1.75rem">
+                <h3 style="margin-bottom:0.35rem">Simulador de Matriz de Compatibilidad entre Tecnologías</h3>
+                <p style="margin-bottom:1rem">Selecciona dos tecnologías cualesquiera del catálogo para consultar su afinidad ecosistémica:</p>
+                <div class="compat-tester">
+                    <div>
+                        <label class="field-label" for="compat-sel-a">Tecnología A</label>
+                        <select id="compat-sel-a"></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="compat-sel-b">Tecnología B</label>
+                        <select id="compat-sel-b"></select>
+                    </div>
+                    <button type="button" id="btn-test-compat" class="btn btn-primary">Evaluar Par</button>
+                </div>
+                <div id="compat-result" class="compat-result-box"></div>
+            </div>
+
+            <!-- Tabla Completa Filtrable del Catálogo -->
+            <div class="panel-card">
+                <div class="catalog-filters">
+                    <div>
+                        <label class="field-label" for="cat-search">Buscar tecnología, categoría o lenguaje</label>
+                        <input type="text" id="cat-search" placeholder="Ej. React, FastAPI, PostgreSQL, Prisma, Python...">
+                    </div>
+                    <div>
+                        <label class="field-label" for="cat-group-filter">Filtrar por Capa</label>
+                        <select id="cat-group-filter">
+                            <option value="ALL">Todas las capas ({{ total_capas }})</option>
+                            <option value="Frontend">Capa Frontend</option>
+                            <option value="Backend">Capa Backend</option>
+                            <option value="Infraestructura">Infraestructura (BD &amp; Cloud)</option>
+                            <option value="Módulos Opcionales">Módulos Especializados Opcionales</option>
                         </select>
                     </div>
-                    <div class="input-group">
-                        <label for="usuarios_concurrentes">Usuarios Concurrentes Estimados:</label>
-                        <input type="number" id="usuarios_concurrentes" name="usuarios_concurrentes" value="1000" min="1" required>
+                    <div>
+                        <label class="field-label" for="cat-sort">Ordenar por Métrica</label>
+                        <select id="cat-sort">
+                            <option value="popularidad">Mayor Popularidad</option>
+                            <option value="talento">Mayor Oferta de Talento</option>
+                            <option value="mantenimiento">Mayor Mantenimiento Activo</option>
+                            <option value="tendencia">Mayor Tendencia Futura</option>
+                            <option value="estrellas_github">Más Estrellas en GitHub</option>
+                            <option value="so_usada">Más Usadas en Stack Overflow</option>
+                            <option value="ram_asc">Menor Consumo de Memoria</option>
+                        </select>
                     </div>
-                </section>
+                </div>
 
-                <section class="card">
-                    <h2>Requerimientos Técnicos Especiales</h2>
-                    <div class="checkbox-grid">
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="alta_disponibilidad" value="1"> Alta Disponibilidad
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="tiempo_real" value="1"> Tiempo Real (WebSockets)
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="soporte_offline" value="1"> Soporte Offline
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="ssr" value="1"> Server-Side Rendering (SSR)
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="graphql" value="1"> Soporte GraphQL
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="multitenant" value="1"> Arquitectura Multitenant
-                        </label>
-                    </div>
-                </section>
+                <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.5rem" id="cat-count-label">Cargando catálogo...</div>
+
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Tecnología</th>
+                                <th>Categoría</th>
+                                <th>Popularidad</th>
+                                <th>Mantenimiento</th>
+                                <th>Talento</th>
+                                <th>Tendencia</th>
+                                <th>Evidencia Cruda</th>
+                                <th>Footprint Base</th>
+                                <th>Fuente</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalog-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             VISTA 5: HISTORIAL EN LOCALSTORAGE Y COMPARADOR DE ESCENARIOS
+             ===================================================================== -->
+        <section id="view-history" class="view-section">
+            <div class="section-head">
+                <div>
+                    <h2>Historial de Proyectos Guardados</h2>
+                    <p>Tus optimizaciones persisten localmente en el navegador (<code>localStorage</code>) para consulta rápida y comparación.</p>
+                </div>
+                <div style="display:flex; gap:0.55rem; flex-wrap:wrap">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="exportHistoryJson()">Exportar Historial (.json)</button>
+                    <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+                        Importar (.json)
+                        <input type="file" accept=".json" style="display:none" onchange="importHistoryJson(event)">
+                    </label>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="clearAllHistory()">Vaciar Historial</button>
+                </div>
             </div>
 
-            <div class="actions">
-                <button type="submit" class="btn-primary">Generar Stack Óptimo</button>
+            <div id="history-cards-container" class="history-grid"></div>
+
+            <!-- Comparador Side-by-Side -->
+            <div class="panel-card">
+                <h3>Comparador Interactivo de Escenarios</h3>
+                <div id="scenario-comparator-box" style="margin-top:0.75rem"></div>
             </div>
-        </form>
+        </section>
+
+    </main>
+
+    <!-- OVERLAY DE CARGA -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loader-card">
+            <div class="dna-spinner"></div>
+            <h3>Evolucionando Población...</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-top:0.45rem">
+                Evaluando compatibilidad ecosistémica, consumo de memoria y métricas reales del dataset a través de las generaciones.
+            </p>
+        </div>
     </div>
+
+    <!-- TOOLTIP GLOBAL PARA GRÁFICAS Y TOAST -->
+    <div id="chart-tooltip" class="chart-tooltip"></div>
+    <div id="toast-msg" class="toast-msg"></div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

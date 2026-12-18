@@ -24,7 +24,6 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
-data/   
 
 # PyInstaller
 *.manifest
@@ -59,4 +58,6 @@ desktop.ini
 # Output files generados por el algoritmo y gráficas
 *.gif
 *.mp4
-*.png
+
+# Dataset crudo pesado (>100MB); se usa stackoverflow_survey_stats.json preagregado
+data/survey_results_public.csv

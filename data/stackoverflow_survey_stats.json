@@ -1,0 +1,1156 @@
+{
+  "source": "Stack Overflow Developer Survey",
+  "total_rows": 49191,
+  "category_respondents": {
+    "Language": 31671,
+    "Database": 25550,
+    "Platform": 24258,
+    "Webframe": 22992
+  },
+  "items": {
+    "Language": {
+      "JavaScript": {
+        "used": 21005,
+        "want": 10581,
+        "admired": 9822,
+        "ratio_uso": 0.66323,
+        "ratio_demanda": 0.33409,
+        "ratio_admiracion": 0.31013
+      },
+      "HTML/CSS": {
+        "used": 19698,
+        "want": 10661,
+        "admired": 10270,
+        "ratio_uso": 0.62196,
+        "ratio_demanda": 0.33662,
+        "ratio_admiracion": 0.32427
+      },
+      "SQL": {
+        "used": 18633,
+        "want": 11257,
+        "admired": 10504,
+        "ratio_uso": 0.58833,
+        "ratio_demanda": 0.35544,
+        "ratio_admiracion": 0.33166
+      },
+      "Python": {
+        "used": 18410,
+        "want": 12419,
+        "admired": 10385,
+        "ratio_uso": 0.58129,
+        "ratio_demanda": 0.39213,
+        "ratio_admiracion": 0.3279
+      },
+      "Bash/Shell (all shells)": {
+        "used": 15503,
+        "want": 8662,
+        "admired": 8180,
+        "ratio_uso": 0.4895,
+        "ratio_demanda": 0.2735,
+        "ratio_admiracion": 0.25828
+      },
+      "TypeScript": {
+        "used": 13859,
+        "want": 10099,
+        "admired": 8043,
+        "ratio_uso": 0.43759,
+        "ratio_demanda": 0.31887,
+        "ratio_admiracion": 0.25395
+      },
+      "Java": {
+        "used": 9358,
+        "want": 4981,
+        "admired": 3912,
+        "ratio_uso": 0.29548,
+        "ratio_demanda": 0.15727,
+        "ratio_admiracion": 0.12352
+      },
+      "C#": {
+        "used": 8852,
+        "want": 6117,
+        "admired": 4935,
+        "ratio_uso": 0.2795,
+        "ratio_demanda": 0.19314,
+        "ratio_admiracion": 0.15582
+      },
+      "C++": {
+        "used": 7485,
+        "want": 5243,
+        "admired": 3489,
+        "ratio_uso": 0.23634,
+        "ratio_demanda": 0.16555,
+        "ratio_admiracion": 0.11016
+      },
+      "PowerShell": {
+        "used": 7371,
+        "want": 3014,
+        "admired": 2613,
+        "ratio_uso": 0.23274,
+        "ratio_demanda": 0.09517,
+        "ratio_admiracion": 0.0825
+      },
+      "C": {
+        "used": 6987,
+        "want": 4548,
+        "admired": 3143,
+        "ratio_uso": 0.22061,
+        "ratio_demanda": 0.1436,
+        "ratio_admiracion": 0.09924
+      },
+      "PHP": {
+        "used": 5994,
+        "want": 2873,
+        "admired": 2330,
+        "ratio_uso": 0.18926,
+        "ratio_demanda": 0.09071,
+        "ratio_admiracion": 0.07357
+      },
+      "Go": {
+        "used": 5219,
+        "want": 7414,
+        "admired": 2946,
+        "ratio_uso": 0.16479,
+        "ratio_demanda": 0.23409,
+        "ratio_admiracion": 0.09302
+      },
+      "Rust": {
+        "used": 4724,
+        "want": 9262,
+        "admired": 3423,
+        "ratio_uso": 0.14916,
+        "ratio_demanda": 0.29244,
+        "ratio_admiracion": 0.10808
+      },
+      "Kotlin": {
+        "used": 3420,
+        "want": 3786,
+        "admired": 1744,
+        "ratio_uso": 0.10799,
+        "ratio_demanda": 0.11954,
+        "ratio_admiracion": 0.05507
+      },
+      "Lua": {
+        "used": 2910,
+        "want": 2389,
+        "admired": 1367,
+        "ratio_uso": 0.09188,
+        "ratio_demanda": 0.07543,
+        "ratio_admiracion": 0.04316
+      },
+      "Assembly": {
+        "used": 2246,
+        "want": 2154,
+        "admired": 1018,
+        "ratio_uso": 0.07092,
+        "ratio_demanda": 0.06801,
+        "ratio_admiracion": 0.03214
+      },
+      "Ruby": {
+        "used": 2046,
+        "want": 1587,
+        "admired": 907,
+        "ratio_uso": 0.0646,
+        "ratio_demanda": 0.05011,
+        "ratio_admiracion": 0.02864
+      },
+      "Dart": {
+        "used": 1885,
+        "want": 1653,
+        "admired": 887,
+        "ratio_uso": 0.05952,
+        "ratio_demanda": 0.05219,
+        "ratio_admiracion": 0.02801
+      },
+      "Swift": {
+        "used": 1719,
+        "want": 2033,
+        "admired": 892,
+        "ratio_uso": 0.05428,
+        "ratio_demanda": 0.06419,
+        "ratio_admiracion": 0.02816
+      },
+      "R": {
+        "used": 1569,
+        "want": 1308,
+        "admired": 621,
+        "ratio_uso": 0.04954,
+        "ratio_demanda": 0.0413,
+        "ratio_admiracion": 0.01961
+      },
+      "Groovy": {
+        "used": 1535,
+        "want": 606,
+        "admired": 399,
+        "ratio_uso": 0.04847,
+        "ratio_demanda": 0.01913,
+        "ratio_admiracion": 0.0126
+      },
+      "Visual Basic (.Net)": {
+        "used": 1409,
+        "want": 577,
+        "admired": 345,
+        "ratio_uso": 0.04449,
+        "ratio_demanda": 0.01822,
+        "ratio_admiracion": 0.01089
+      },
+      "VBA": {
+        "used": 1334,
+        "want": 481,
+        "admired": 327,
+        "ratio_uso": 0.04212,
+        "ratio_demanda": 0.01519,
+        "ratio_admiracion": 0.01032
+      },
+      "MATLAB": {
+        "used": 1231,
+        "want": 617,
+        "admired": 295,
+        "ratio_uso": 0.03887,
+        "ratio_demanda": 0.01948,
+        "ratio_admiracion": 0.00931
+      },
+      "Perl": {
+        "used": 1215,
+        "want": 701,
+        "admired": 395,
+        "ratio_uso": 0.03836,
+        "ratio_demanda": 0.02213,
+        "ratio_admiracion": 0.01247
+      },
+      "GDScript": {
+        "used": 1062,
+        "want": 1072,
+        "admired": 605,
+        "ratio_uso": 0.03353,
+        "ratio_demanda": 0.03385,
+        "ratio_admiracion": 0.0191
+      },
+      "Elixir": {
+        "used": 847,
+        "want": 1818,
+        "admired": 558,
+        "ratio_uso": 0.02674,
+        "ratio_demanda": 0.0574,
+        "ratio_admiracion": 0.01762
+      },
+      "Scala": {
+        "used": 843,
+        "want": 924,
+        "admired": 333,
+        "ratio_uso": 0.02662,
+        "ratio_demanda": 0.02917,
+        "ratio_admiracion": 0.01051
+      },
+      "Delphi": {
+        "used": 796,
+        "want": 563,
+        "admired": 367,
+        "ratio_uso": 0.02513,
+        "ratio_demanda": 0.01778,
+        "ratio_admiracion": 0.01159
+      },
+      "Lisp": {
+        "used": 753,
+        "want": 1136,
+        "admired": 437,
+        "ratio_uso": 0.02378,
+        "ratio_demanda": 0.03587,
+        "ratio_admiracion": 0.0138
+      },
+      "MicroPython": {
+        "used": 723,
+        "want": 831,
+        "admired": 321,
+        "ratio_uso": 0.02283,
+        "ratio_demanda": 0.02624,
+        "ratio_admiracion": 0.01014
+      },
+      "Zig": {
+        "used": 680,
+        "want": 2415,
+        "admired": 437,
+        "ratio_uso": 0.02147,
+        "ratio_demanda": 0.07625,
+        "ratio_admiracion": 0.0138
+      },
+      "Erlang": {
+        "used": 465,
+        "want": 956,
+        "admired": 233,
+        "ratio_uso": 0.01468,
+        "ratio_demanda": 0.03019,
+        "ratio_admiracion": 0.00736
+      },
+      "Fortran": {
+        "used": 449,
+        "want": 397,
+        "admired": 131,
+        "ratio_uso": 0.01418,
+        "ratio_demanda": 0.01254,
+        "ratio_admiracion": 0.00414
+      },
+      "Ada": {
+        "used": 431,
+        "want": 511,
+        "admired": 178,
+        "ratio_uso": 0.01361,
+        "ratio_demanda": 0.01613,
+        "ratio_admiracion": 0.00562
+      },
+      "F#": {
+        "used": 406,
+        "want": 908,
+        "admired": 200,
+        "ratio_uso": 0.01282,
+        "ratio_demanda": 0.02867,
+        "ratio_admiracion": 0.00631
+      },
+      "OCaml": {
+        "used": 367,
+        "want": 864,
+        "admired": 189,
+        "ratio_uso": 0.01159,
+        "ratio_demanda": 0.02728,
+        "ratio_admiracion": 0.00597
+      },
+      "Gleam": {
+        "used": 354,
+        "want": 972,
+        "admired": 251,
+        "ratio_uso": 0.01118,
+        "ratio_demanda": 0.03069,
+        "ratio_admiracion": 0.00793
+      },
+      "Prolog": {
+        "used": 338,
+        "want": 414,
+        "admired": 111,
+        "ratio_uso": 0.01067,
+        "ratio_demanda": 0.01307,
+        "ratio_admiracion": 0.0035
+      },
+      "COBOL": {
+        "used": 308,
+        "want": 403,
+        "admired": 87,
+        "ratio_uso": 0.00972,
+        "ratio_demanda": 0.01272,
+        "ratio_admiracion": 0.00275
+      },
+      "Mojo": {
+        "used": 145,
+        "want": 572,
+        "admired": 72,
+        "ratio_uso": 0.00458,
+        "ratio_demanda": 0.01806,
+        "ratio_admiracion": 0.00227
+      }
+    },
+    "Database": {
+      "PostgreSQL": {
+        "used": 14529,
+        "want": 11863,
+        "admired": 9509,
+        "ratio_uso": 0.56865,
+        "ratio_demanda": 0.46431,
+        "ratio_admiracion": 0.37217
+      },
+      "MySQL": {
+        "used": 10581,
+        "want": 5120,
+        "admired": 4576,
+        "ratio_uso": 0.41413,
+        "ratio_demanda": 0.20039,
+        "ratio_admiracion": 0.1791
+      },
+      "SQLite": {
+        "used": 9798,
+        "want": 7185,
+        "admired": 5775,
+        "ratio_uso": 0.38348,
+        "ratio_demanda": 0.28121,
+        "ratio_admiracion": 0.22603
+      },
+      "Microsoft SQL Server": {
+        "used": 7871,
+        "want": 3851,
+        "admired": 3528,
+        "ratio_uso": 0.30806,
+        "ratio_demanda": 0.15072,
+        "ratio_admiracion": 0.13808
+      },
+      "Redis": {
+        "used": 7316,
+        "want": 6014,
+        "admired": 4020,
+        "ratio_uso": 0.28634,
+        "ratio_demanda": 0.23538,
+        "ratio_admiracion": 0.15734
+      },
+      "MongoDB": {
+        "used": 6267,
+        "want": 4421,
+        "admired": 2865,
+        "ratio_uso": 0.24528,
+        "ratio_demanda": 0.17303,
+        "ratio_admiracion": 0.11213
+      },
+      "MariaDB": {
+        "used": 5862,
+        "want": 3239,
+        "admired": 2685,
+        "ratio_uso": 0.22943,
+        "ratio_demanda": 0.12677,
+        "ratio_admiracion": 0.10509
+      },
+      "Elasticsearch": {
+        "used": 4347,
+        "want": 3288,
+        "admired": 1714,
+        "ratio_uso": 0.17014,
+        "ratio_demanda": 0.12869,
+        "ratio_admiracion": 0.06708
+      },
+      "Oracle": {
+        "used": 2761,
+        "want": 1259,
+        "admired": 884,
+        "ratio_uso": 0.10806,
+        "ratio_demanda": 0.04928,
+        "ratio_admiracion": 0.0346
+      },
+      "Dynamodb": {
+        "used": 2551,
+        "want": 1741,
+        "admired": 1012,
+        "ratio_uso": 0.09984,
+        "ratio_demanda": 0.06814,
+        "ratio_admiracion": 0.03961
+      },
+      "BigQuery": {
+        "used": 1705,
+        "want": 1371,
+        "admired": 664,
+        "ratio_uso": 0.06673,
+        "ratio_demanda": 0.05366,
+        "ratio_admiracion": 0.02599
+      },
+      "Supabase": {
+        "used": 1558,
+        "want": 1621,
+        "admired": 734,
+        "ratio_uso": 0.06098,
+        "ratio_demanda": 0.06344,
+        "ratio_admiracion": 0.02873
+      },
+      "Cloud Firestore": {
+        "used": 1494,
+        "want": 980,
+        "admired": 599,
+        "ratio_uso": 0.05847,
+        "ratio_demanda": 0.03836,
+        "ratio_admiracion": 0.02344
+      },
+      "H2": {
+        "used": 1303,
+        "want": 620,
+        "admired": 454,
+        "ratio_uso": 0.051,
+        "ratio_demanda": 0.02427,
+        "ratio_admiracion": 0.01777
+      },
+      "Firebase Realtime Database": {
+        "used": 1299,
+        "want": 1010,
+        "admired": 466,
+        "ratio_uso": 0.05084,
+        "ratio_demanda": 0.03953,
+        "ratio_admiracion": 0.01824
+      },
+      "Microsoft Access": {
+        "used": 1244,
+        "want": 363,
+        "admired": 272,
+        "ratio_uso": 0.04869,
+        "ratio_demanda": 0.01421,
+        "ratio_admiracion": 0.01065
+      },
+      "Cosmos DB": {
+        "used": 1190,
+        "want": 988,
+        "admired": 453,
+        "ratio_uso": 0.04658,
+        "ratio_demanda": 0.03867,
+        "ratio_admiracion": 0.01773
+      },
+      "Snowflake": {
+        "used": 1079,
+        "want": 1068,
+        "admired": 428,
+        "ratio_uso": 0.04223,
+        "ratio_demanda": 0.0418,
+        "ratio_admiracion": 0.01675
+      },
+      "InfluxDB": {
+        "used": 963,
+        "want": 721,
+        "admired": 367,
+        "ratio_uso": 0.03769,
+        "ratio_demanda": 0.02822,
+        "ratio_admiracion": 0.01436
+      },
+      "Databricks SQL": {
+        "used": 895,
+        "want": 874,
+        "admired": 362,
+        "ratio_uso": 0.03503,
+        "ratio_demanda": 0.03421,
+        "ratio_admiracion": 0.01417
+      },
+      "DuckDB": {
+        "used": 863,
+        "want": 1436,
+        "admired": 507,
+        "ratio_uso": 0.03378,
+        "ratio_demanda": 0.0562,
+        "ratio_admiracion": 0.01984
+      },
+      "Cassandra": {
+        "used": 766,
+        "want": 1214,
+        "admired": 243,
+        "ratio_uso": 0.02998,
+        "ratio_demanda": 0.04751,
+        "ratio_admiracion": 0.00951
+      },
+      "Neo4J": {
+        "used": 691,
+        "want": 972,
+        "admired": 289,
+        "ratio_uso": 0.02705,
+        "ratio_demanda": 0.03804,
+        "ratio_admiracion": 0.01131
+      },
+      "Valkey": {
+        "used": 632,
+        "want": 1240,
+        "admired": 409,
+        "ratio_uso": 0.02474,
+        "ratio_demanda": 0.04853,
+        "ratio_admiracion": 0.01601
+      },
+      "Clickhouse": {
+        "used": 627,
+        "want": 844,
+        "admired": 302,
+        "ratio_uso": 0.02454,
+        "ratio_demanda": 0.03303,
+        "ratio_admiracion": 0.01182
+      },
+      "IBM DB2": {
+        "used": 615,
+        "want": 330,
+        "admired": 178,
+        "ratio_uso": 0.02407,
+        "ratio_demanda": 0.01292,
+        "ratio_admiracion": 0.00697
+      },
+      "Amazon Redshift": {
+        "used": 611,
+        "want": 685,
+        "admired": 193,
+        "ratio_uso": 0.02391,
+        "ratio_demanda": 0.02681,
+        "ratio_admiracion": 0.00755
+      },
+      "Pocketbase": {
+        "used": 262,
+        "want": 407,
+        "admired": 129,
+        "ratio_uso": 0.01025,
+        "ratio_demanda": 0.01593,
+        "ratio_admiracion": 0.00505
+      },
+      "Cockroachdb": {
+        "used": 262,
+        "want": 632,
+        "admired": 97,
+        "ratio_uso": 0.01025,
+        "ratio_demanda": 0.02474,
+        "ratio_admiracion": 0.0038
+      },
+      "Datomic": {
+        "used": 148,
+        "want": 272,
+        "admired": 65,
+        "ratio_uso": 0.00579,
+        "ratio_demanda": 0.01065,
+        "ratio_admiracion": 0.00254
+      }
+    },
+    "Platform": {
+      "Docker": {
+        "used": 17414,
+        "want": 12243,
+        "admired": 11069,
+        "ratio_uso": 0.71787,
+        "ratio_demanda": 0.5047,
+        "ratio_admiracion": 0.4563
+      },
+      "npm": {
+        "used": 13906,
+        "want": 6505,
+        "admired": 6260,
+        "ratio_uso": 0.57325,
+        "ratio_demanda": 0.26816,
+        "ratio_admiracion": 0.25806
+      },
+      "Amazon Web Services (AWS)": {
+        "used": 10618,
+        "want": 7103,
+        "admired": 5509,
+        "ratio_uso": 0.43771,
+        "ratio_demanda": 0.29281,
+        "ratio_admiracion": 0.2271
+      },
+      "Pip": {
+        "used": 10025,
+        "want": 4743,
+        "admired": 4507,
+        "ratio_uso": 0.41327,
+        "ratio_demanda": 0.19552,
+        "ratio_admiracion": 0.18579
+      },
+      "Kubernetes": {
+        "used": 6993,
+        "want": 6772,
+        "admired": 4057,
+        "ratio_uso": 0.28828,
+        "ratio_demanda": 0.27917,
+        "ratio_admiracion": 0.16724
+      },
+      "Microsoft Azure": {
+        "used": 6447,
+        "want": 4089,
+        "admired": 3198,
+        "ratio_uso": 0.26577,
+        "ratio_demanda": 0.16856,
+        "ratio_admiracion": 0.13183
+      },
+      "Homebrew": {
+        "used": 6291,
+        "want": 3705,
+        "admired": 3551,
+        "ratio_uso": 0.25934,
+        "ratio_demanda": 0.15273,
+        "ratio_admiracion": 0.14638
+      },
+      "Vite": {
+        "used": 6215,
+        "want": 4458,
+        "admired": 3799,
+        "ratio_uso": 0.2562,
+        "ratio_demanda": 0.18377,
+        "ratio_admiracion": 0.15661
+      },
+      "Google Cloud": {
+        "used": 6015,
+        "want": 3995,
+        "admired": 2775,
+        "ratio_uso": 0.24796,
+        "ratio_demanda": 0.16469,
+        "ratio_admiracion": 0.1144
+      },
+      "Make": {
+        "used": 5682,
+        "want": 3049,
+        "admired": 2703,
+        "ratio_uso": 0.23423,
+        "ratio_demanda": 0.12569,
+        "ratio_admiracion": 0.11143
+      },
+      "Yarn": {
+        "used": 5178,
+        "want": 2138,
+        "admired": 1801,
+        "ratio_uso": 0.21346,
+        "ratio_demanda": 0.08814,
+        "ratio_admiracion": 0.07424
+      },
+      "Cloudflare": {
+        "used": 4923,
+        "want": 3844,
+        "admired": 2828,
+        "ratio_uso": 0.20294,
+        "ratio_demanda": 0.15846,
+        "ratio_admiracion": 0.11658
+      },
+      "NuGet": {
+        "used": 4637,
+        "want": 2673,
+        "admired": 2493,
+        "ratio_uso": 0.19115,
+        "ratio_demanda": 0.11019,
+        "ratio_admiracion": 0.10277
+      },
+      "APT": {
+        "used": 4516,
+        "want": 2782,
+        "admired": 2657,
+        "ratio_uso": 0.18617,
+        "ratio_demanda": 0.11468,
+        "ratio_admiracion": 0.10953
+      },
+      "Webpack": {
+        "used": 4500,
+        "want": 1424,
+        "admired": 1158,
+        "ratio_uso": 0.18551,
+        "ratio_demanda": 0.0587,
+        "ratio_admiracion": 0.04774
+      },
+      "Terraform": {
+        "used": 4349,
+        "want": 3817,
+        "admired": 2253,
+        "ratio_uso": 0.17928,
+        "ratio_demanda": 0.15735,
+        "ratio_admiracion": 0.09288
+      },
+      "Maven (build tool)": {
+        "used": 4022,
+        "want": 1977,
+        "admired": 1753,
+        "ratio_uso": 0.1658,
+        "ratio_demanda": 0.0815,
+        "ratio_admiracion": 0.07226
+      },
+      "Gradle": {
+        "used": 3523,
+        "want": 1823,
+        "admired": 1483,
+        "ratio_uso": 0.14523,
+        "ratio_demanda": 0.07515,
+        "ratio_admiracion": 0.06113
+      },
+      "Cargo": {
+        "used": 3521,
+        "want": 3359,
+        "admired": 2494,
+        "ratio_uso": 0.14515,
+        "ratio_demanda": 0.13847,
+        "ratio_admiracion": 0.10281
+      },
+      "pnpm": {
+        "used": 3290,
+        "want": 2247,
+        "admired": 1776,
+        "ratio_uso": 0.13563,
+        "ratio_demanda": 0.09263,
+        "ratio_admiracion": 0.07321
+      },
+      "Firebase": {
+        "used": 3200,
+        "want": 2177,
+        "admired": 1450,
+        "ratio_uso": 0.13192,
+        "ratio_demanda": 0.08974,
+        "ratio_admiracion": 0.05977
+      },
+      "Prometheus": {
+        "used": 2883,
+        "want": 2411,
+        "admired": 1577,
+        "ratio_uso": 0.11885,
+        "ratio_demanda": 0.09939,
+        "ratio_admiracion": 0.06501
+      },
+      "Ansible": {
+        "used": 2878,
+        "want": 2364,
+        "admired": 1425,
+        "ratio_uso": 0.11864,
+        "ratio_demanda": 0.09745,
+        "ratio_admiracion": 0.05874
+      },
+      "Podman": {
+        "used": 2730,
+        "want": 2516,
+        "admired": 1568,
+        "ratio_uso": 0.11254,
+        "ratio_demanda": 0.10372,
+        "ratio_admiracion": 0.06464
+      },
+      "Chocolatey": {
+        "used": 2706,
+        "want": 1193,
+        "admired": 949,
+        "ratio_uso": 0.11155,
+        "ratio_demanda": 0.04918,
+        "ratio_admiracion": 0.03912
+      },
+      "Composer": {
+        "used": 2701,
+        "want": 1537,
+        "admired": 1322,
+        "ratio_uso": 0.11134,
+        "ratio_demanda": 0.06336,
+        "ratio_admiracion": 0.0545
+      },
+      "MSBuild": {
+        "used": 2700,
+        "want": 1405,
+        "admired": 1268,
+        "ratio_uso": 0.1113,
+        "ratio_demanda": 0.05792,
+        "ratio_admiracion": 0.05227
+      },
+      "Digital Ocean": {
+        "used": 2621,
+        "want": 1797,
+        "admired": 1231,
+        "ratio_uso": 0.10805,
+        "ratio_demanda": 0.07408,
+        "ratio_admiracion": 0.05075
+      },
+      "Vercel": {
+        "used": 2602,
+        "want": 1647,
+        "admired": 1157,
+        "ratio_uso": 0.10726,
+        "ratio_demanda": 0.0679,
+        "ratio_admiracion": 0.0477
+      },
+      "Poetry": {
+        "used": 2214,
+        "want": 1087,
+        "admired": 785,
+        "ratio_uso": 0.09127,
+        "ratio_demanda": 0.04481,
+        "ratio_admiracion": 0.03236
+      },
+      "Datadog": {
+        "used": 2169,
+        "want": 1446,
+        "admired": 950,
+        "ratio_uso": 0.08941,
+        "ratio_demanda": 0.05961,
+        "ratio_admiracion": 0.03916
+      },
+      "Pacman": {
+        "used": 2124,
+        "want": 1514,
+        "admired": 1339,
+        "ratio_uso": 0.08756,
+        "ratio_demanda": 0.06241,
+        "ratio_admiracion": 0.0552
+      },
+      "Netlify": {
+        "used": 1433,
+        "want": 918,
+        "admired": 644,
+        "ratio_uso": 0.05907,
+        "ratio_demanda": 0.03784,
+        "ratio_admiracion": 0.02655
+      },
+      "Bun": {
+        "used": 1344,
+        "want": 1493,
+        "admired": 750,
+        "ratio_uso": 0.0554,
+        "ratio_demanda": 0.06155,
+        "ratio_admiracion": 0.03092
+      },
+      "Supabase": {
+        "used": 1320,
+        "want": 1308,
+        "admired": 671,
+        "ratio_uso": 0.05442,
+        "ratio_demanda": 0.05392,
+        "ratio_admiracion": 0.02766
+      },
+      "Heroku": {
+        "used": 1318,
+        "want": 705,
+        "admired": 350,
+        "ratio_uso": 0.05433,
+        "ratio_demanda": 0.02906,
+        "ratio_admiracion": 0.01443
+      },
+      "Ninja": {
+        "used": 1272,
+        "want": 862,
+        "admired": 647,
+        "ratio_uso": 0.05244,
+        "ratio_demanda": 0.03553,
+        "ratio_admiracion": 0.02667
+      },
+      "Splunk": {
+        "used": 1105,
+        "want": 643,
+        "admired": 386,
+        "ratio_uso": 0.04555,
+        "ratio_demanda": 0.02651,
+        "ratio_admiracion": 0.01591
+      },
+      "New Relic": {
+        "used": 936,
+        "want": 550,
+        "admired": 350,
+        "ratio_uso": 0.03859,
+        "ratio_demanda": 0.02267,
+        "ratio_admiracion": 0.01443
+      },
+      "Railway": {
+        "used": 360,
+        "want": 347,
+        "admired": 169,
+        "ratio_uso": 0.01484,
+        "ratio_demanda": 0.0143,
+        "ratio_admiracion": 0.00697
+      },
+      "IBM Cloud": {
+        "used": 294,
+        "want": 341,
+        "admired": 113,
+        "ratio_uso": 0.01212,
+        "ratio_demanda": 0.01406,
+        "ratio_admiracion": 0.00466
+      },
+      "Yandex Cloud": {
+        "used": 165,
+        "want": 205,
+        "admired": 80,
+        "ratio_uso": 0.0068,
+        "ratio_demanda": 0.00845,
+        "ratio_admiracion": 0.0033
+      }
+    },
+    "Webframe": {
+      "Node.js": {
+        "used": 11544,
+        "want": 6806,
+        "admired": 6022,
+        "ratio_uso": 0.50209,
+        "ratio_demanda": 0.29602,
+        "ratio_admiracion": 0.26192
+      },
+      "React": {
+        "used": 10596,
+        "want": 7024,
+        "admired": 5515,
+        "ratio_uso": 0.46086,
+        "ratio_demanda": 0.3055,
+        "ratio_admiracion": 0.23987
+      },
+      "jQuery": {
+        "used": 5541,
+        "want": 2015,
+        "admired": 1741,
+        "ratio_uso": 0.241,
+        "ratio_demanda": 0.08764,
+        "ratio_admiracion": 0.07572
+      },
+      "Next.js": {
+        "used": 4933,
+        "want": 3427,
+        "admired": 2244,
+        "ratio_uso": 0.21455,
+        "ratio_demanda": 0.14905,
+        "ratio_admiracion": 0.0976
+      },
+      "Express": {
+        "used": 4710,
+        "want": 2621,
+        "admired": 2140,
+        "ratio_uso": 0.20485,
+        "ratio_demanda": 0.114,
+        "ratio_admiracion": 0.09308
+      },
+      "ASP.NET Core": {
+        "used": 4664,
+        "want": 3361,
+        "admired": 2859,
+        "ratio_uso": 0.20285,
+        "ratio_demanda": 0.14618,
+        "ratio_admiracion": 0.12435
+      },
+      "Angular": {
+        "used": 4319,
+        "want": 2858,
+        "admired": 1927,
+        "ratio_uso": 0.18785,
+        "ratio_demanda": 0.1243,
+        "ratio_admiracion": 0.08381
+      },
+      "Vue.js": {
+        "used": 4162,
+        "want": 3516,
+        "admired": 2120,
+        "ratio_uso": 0.18102,
+        "ratio_demanda": 0.15292,
+        "ratio_admiracion": 0.09221
+      },
+      "FastAPI": {
+        "used": 3504,
+        "want": 2922,
+        "admired": 1946,
+        "ratio_uso": 0.1524,
+        "ratio_demanda": 0.12709,
+        "ratio_admiracion": 0.08464
+      },
+      "Spring Boot": {
+        "used": 3481,
+        "want": 2511,
+        "admired": 1866,
+        "ratio_uso": 0.1514,
+        "ratio_demanda": 0.10921,
+        "ratio_admiracion": 0.08116
+      },
+      "Flask": {
+        "used": 3406,
+        "want": 1955,
+        "admired": 1418,
+        "ratio_uso": 0.14814,
+        "ratio_demanda": 0.08503,
+        "ratio_admiracion": 0.06167
+      },
+      "ASP.NET": {
+        "used": 3360,
+        "want": 1443,
+        "admired": 1145,
+        "ratio_uso": 0.14614,
+        "ratio_demanda": 0.06276,
+        "ratio_admiracion": 0.0498
+      },
+      "WordPress": {
+        "used": 3227,
+        "want": 1255,
+        "admired": 979,
+        "ratio_uso": 0.14035,
+        "ratio_demanda": 0.05458,
+        "ratio_admiracion": 0.04258
+      },
+      "Django": {
+        "used": 2980,
+        "want": 2302,
+        "admired": 1381,
+        "ratio_uso": 0.12961,
+        "ratio_demanda": 0.10012,
+        "ratio_admiracion": 0.06006
+      },
+      "Laravel": {
+        "used": 2111,
+        "want": 1502,
+        "admired": 1007,
+        "ratio_uso": 0.09181,
+        "ratio_demanda": 0.06533,
+        "ratio_admiracion": 0.0438
+      },
+      "AngularJS": {
+        "used": 1718,
+        "want": 835,
+        "admired": 376,
+        "ratio_uso": 0.07472,
+        "ratio_demanda": 0.03632,
+        "ratio_admiracion": 0.01635
+      },
+      "Svelte": {
+        "used": 1717,
+        "want": 2542,
+        "admired": 1071,
+        "ratio_uso": 0.07468,
+        "ratio_demanda": 0.11056,
+        "ratio_admiracion": 0.04658
+      },
+      "Blazor": {
+        "used": 1648,
+        "want": 1618,
+        "admired": 855,
+        "ratio_uso": 0.07168,
+        "ratio_demanda": 0.07037,
+        "ratio_admiracion": 0.03719
+      },
+      "NestJS": {
+        "used": 1596,
+        "want": 1371,
+        "admired": 794,
+        "ratio_uso": 0.06942,
+        "ratio_demanda": 0.05963,
+        "ratio_admiracion": 0.03453
+      },
+      "Ruby on Rails": {
+        "used": 1395,
+        "want": 1244,
+        "admired": 725,
+        "ratio_uso": 0.06067,
+        "ratio_demanda": 0.05411,
+        "ratio_admiracion": 0.03153
+      },
+      "Astro": {
+        "used": 1058,
+        "want": 1346,
+        "admired": 658,
+        "ratio_uso": 0.04602,
+        "ratio_demanda": 0.05854,
+        "ratio_admiracion": 0.02862
+      },
+      "Deno": {
+        "used": 960,
+        "want": 1490,
+        "admired": 500,
+        "ratio_uso": 0.04175,
+        "ratio_demanda": 0.06481,
+        "ratio_admiracion": 0.02175
+      },
+      "Symfony": {
+        "used": 949,
+        "want": 714,
+        "admired": 475,
+        "ratio_uso": 0.04128,
+        "ratio_demanda": 0.03105,
+        "ratio_admiracion": 0.02066
+      },
+      "Nuxt.js": {
+        "used": 948,
+        "want": 920,
+        "admired": 440,
+        "ratio_uso": 0.04123,
+        "ratio_demanda": 0.04001,
+        "ratio_admiracion": 0.01914
+      },
+      "Fastify": {
+        "used": 692,
+        "want": 620,
+        "admired": 344,
+        "ratio_uso": 0.0301,
+        "ratio_demanda": 0.02697,
+        "ratio_admiracion": 0.01496
+      },
+      "Axum": {
+        "used": 671,
+        "want": 851,
+        "admired": 513,
+        "ratio_uso": 0.02918,
+        "ratio_demanda": 0.03701,
+        "ratio_admiracion": 0.02231
+      },
+      "Phoenix": {
+        "used": 568,
+        "want": 888,
+        "admired": 449,
+        "ratio_uso": 0.0247,
+        "ratio_demanda": 0.03862,
+        "ratio_admiracion": 0.01953
+      },
+      "Drupal": {
+        "used": 526,
+        "want": 296,
+        "admired": 177,
+        "ratio_uso": 0.02288,
+        "ratio_demanda": 0.01287,
+        "ratio_admiracion": 0.0077
+      }
+    }
+  }
+}

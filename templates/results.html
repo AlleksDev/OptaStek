@@ -3,106 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resultados de Stack - OPTastek</title>
+    <title>Resultados de Stack — OptaStek</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="results-container">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <script>
+        // Guardar automáticamente en el historial localStorage si se accedió vía POST /run clásico y redirigir al dashboard interactivo
+        try {
+            const res = {{ resultado_json | tojson }};
+            if (res && res.id) {
+                const key = 'optastek_projects_v1';
+                const prev = JSON.parse(localStorage.getItem(key) || '[]');
+                const next = [res, ...prev.filter(p => p.id !== res.id)].slice(0, 25);
+                localStorage.setItem(key, JSON.stringify(next));
+                localStorage.setItem('optastek_seeded_v1', '1');
+                window.location.replace('/#resultados');
+            }
+        } catch (e) {}
+    </script>
+    <main class="app-shell">
+        <div class="results-header">
             <div>
-                <a href="/" class="btn-back">← Volver al inicio</a>
-                <h1 style="font-size: 2rem; margin-top: 0.5rem;">Resultados de OptaStek</h1>
-                <p style="color: #ccc; margin-top: 0.5rem;">Top 3 Mejores Stacks - {{ generaciones }} generaciones</p>
+                <a href="/" class="btn btn-secondary btn-sm">← Volver a OptaStek</a>
+                <h1 style="margin-top:0.75rem">Resultados de OptaStek</h1>
+                <p style="color:var(--text-muted)">Top 3 Mejores Stacks — {{ generaciones }} generaciones</p>
             </div>
-            <a href="/" class="btn-primary" style="text-decoration: none; text-align: center; max-width: 200px; margin: 0;">Nueva Consulta</a>
         </div>
-
-        <!-- SECCIÓN DEL GANADOR -->
-        <section class="card winner-card">
-            <div class="winner-badge">STACK GANADOR</div>
-
-            <div class="stack-recommendations">
-                <h2 style="color: var(--primary); font-size: 1.6rem; margin-bottom: 1.5rem; text-align: left;">Tecnologías Recomendadas</h2>
-                <div class="technologies-grid">
-                    {% for item in stack_ganador %}
-                    <div class="tech-item">
-                        <div class="tech-category">{{ item.categoria }}</div>
-                        <div class="tech-name">{{ item.tecnologia }}</div>
-                    </div>
-                    {% endfor %}
+        <div class="winner-banner">
+            <span class="pill pill-coral">STACK GANADOR (Aptitud: {{ '%.4f' % top_3[0].aptitud }})</span>
+            <div class="blueprint-grid" style="margin-top:1rem">
+                {% for item in stack_ganador %}
+                <div class="bp-node">
+                    <div class="bp-cat">{{ item.categoria }}</div>
+                    <div class="bp-name">{{ item.tecnologia }}</div>
                 </div>
+                {% endfor %}
             </div>
-
-            <div class="winner-aptitude-small">
-                <div class="aptitude-display-small">
-                    <span class="aptitude-label-small">Aptitud Total:</span>
-                    <span class="aptitude-value-small">{{ '%.4f' % top_3[0].aptitud }}</span>
-                </div>
-            </div>
-
-            <!-- Solo las 3 variables de optimización: aptitud = 0.3·C + 0.4·M + 0.3·T -->
-            <div class="winner-metrics-grid">
-                <div class="winner-metric">
-                    <span class="metric-label">Compatibilidad <small style="color:#888; font-weight:400">(w=0.3)</small></span>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: {{ top_3[0].compatibilidad * 100 }}%"></div>
-                    </div>
-                    <span class="metric-number">{{ '%.2f' % top_3[0].compatibilidad }}</span>
-                </div>
-                <div class="winner-metric">
-                    <span class="metric-label">Mantenimiento <small style="color:#888; font-weight:400">(w=0.4)</small></span>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: {{ top_3[0].mantenimiento * 100 }}%"></div>
-                    </div>
-                    <span class="metric-number">{{ '%.2f' % top_3[0].mantenimiento }}</span>
-                </div>
-                <div class="winner-metric">
-                    <span class="metric-label">Talento <small style="color:#888; font-weight:400">(w=0.3)</small></span>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: {{ top_3[0].talento * 100 }}%"></div>
-                    </div>
-                    <span class="metric-number">{{ '%.2f' % top_3[0].talento }}</span>
-                </div>
-            </div>
-        </section>
-
-        <section class="card graph-section">
-            <h2>Evolución del Algoritmo Genético</h2>
-            <img src="data:image/png;base64,{{ chart_evolucion }}" alt="Evolución de Aptitud" class="graph-img">
-        </section>
-
-        <section class="card graph-section">
-            <h2>Comparativa Spider Chart (Radar)</h2>
-            <img src="data:image/png;base64,{{ chart_radar }}" alt="Radar Chart Top 3" class="graph-img radar-img">
-        </section>
-
-        <section class="card">
-            <h2>Tabla Comparativa de Stacks</h2>
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Categoría Tecnológica</th>
-                            <th>1er Lugar ({{ '%.3f' % top_3[0].aptitud }})</th>
-                            <th>2do Lugar ({{ '%.3f' % top_3[1].aptitud }})</th>
-                            <th>3er Lugar ({{ '%.3f' % top_3[2].aptitud }})</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in tabla_comparativa %}
-                        <tr>
-                            <td class="cat-col">{{ row.categoria }}</td>
-                            <td class="place-1">{{ row.lugar_1 }}</td>
-                            <td class="place-2">{{ row.lugar_2 }}</td>
-                            <td class="place-3">{{ row.lugar_3 }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-    </div>
+        </div>
+    </main>
 </body>
 </html>
