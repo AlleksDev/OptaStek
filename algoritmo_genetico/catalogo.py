@@ -56,6 +56,8 @@ class TecnologiaInfo:
     # Afinidad con tipos de sistema
     afinidad_sistemas: Set[str] = field(default_factory=set)
     fuente_datos: str = "Dataset Integrado"
+    icono_url: str = ""
+    color_marca: str = "#38bdf8"
 
     def to_dict(self) -> Dict:
         return {
@@ -67,6 +69,8 @@ class TecnologiaInfo:
             "lenguaje": self.lenguaje,
             "descripcion": self.descripcion,
             "url": self.url,
+            "icono_url": self.icono_url,
+            "color_marca": self.color_marca,
             "popularidad": round(self.popularidad, 4),
             "mantenimiento": round(self.mantenimiento, 4),
             "talento": round(self.talento, 4),
@@ -532,6 +536,172 @@ _DEFINICION_CATALOGO: Dict[int, List[Dict]] = {
 }
 
 
+_DEVICON = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons"
+_SIMPLE = "https://cdn.simpleicons.org"
+
+# Mapeo curado de logotipos oficiales SVG y colores de marca para las tecnologías del catálogo
+_LOGOS_TECNOLOGIAS: Dict[str, Tuple[str, str]] = {
+    # Frontend Frameworks
+    "React": (f"{_DEVICON}/react/react-original.svg", "#61DAFB"),
+    "Next.js": (f"{_SIMPLE}/nextdotjs/FFFFFF", "#F8FAFC"),
+    "Vue.js": (f"{_DEVICON}/vuejs/vuejs-original.svg", "#4FC08D"),
+    "Nuxt": (f"{_DEVICON}/nuxtjs/nuxtjs-original.svg", "#00DC82"),
+    "Angular": (f"{_DEVICON}/angular/angular-original.svg", "#DD0031"),
+    "Svelte / SvelteKit": (f"{_DEVICON}/svelte/svelte-original.svg", "#FF3E00"),
+    "Astro": (f"{_SIMPLE}/astro/FF5D01", "#FF5D01"),
+    "SolidJS": (f"{_DEVICON}/solidjs/solidjs-original.svg", "#4F88C6"),
+    "Remix": (f"{_SIMPLE}/remix/FFFFFF", "#E2E8F0"),
+    "Qwik": (f"{_SIMPLE}/qwik/AC7EF4", "#AC7EF4"),
+    "Alpine.js": (f"{_DEVICON}/alpinejs/alpinejs-original.svg", "#77C1D2"),
+    "Lit": (f"{_SIMPLE}/lit/324FFF", "#324FFF"),
+    # State Management
+    "Zustand": (f"{_SIMPLE}/react/F59E0B", "#F59E0B"),
+    "Redux Toolkit": (f"{_DEVICON}/redux/redux-original.svg", "#764ABC"),
+    "Pinia": (f"{_SIMPLE}/pinia/FFD859", "#FFD859"),
+    "NgRx": (f"{_DEVICON}/ngrx/ngrx-original.svg", "#BA2BD2"),
+    "Jotai": (f"{_SIMPLE}/jotai/FFFFFF", "#E2E8F0"),
+    "MobX": (f"{_DEVICON}/mobx/mobx-original.svg", "#FF9955"),
+    "XState": (f"{_SIMPLE}/xstate/2C3E50", "#38BDF8"),
+    "TanStack Store / Signals": (f"{_SIMPLE}/typescript/38BDF8", "#38BDF8"),
+    "Valtio": (f"{_SIMPLE}/react/A855F7", "#A855F7"),
+    "Vuex (Legacy)": (f"{_DEVICON}/vuejs/vuejs-original.svg", "#41B883"),
+    "Effector": (f"{_SIMPLE}/effector/FF8C00", "#FF8C00"),
+    "Estado Nativo (Context / Runes / Signals)": (f"{_DEVICON}/javascript/javascript-original.svg", "#F7DF1E"),
+    # UI Libraries
+    "Tailwind CSS": (f"{_DEVICON}/tailwindcss/tailwindcss-original.svg", "#38BDF8"),
+    "shadcn/ui + Radix": (f"{_SIMPLE}/shadcnui/FFFFFF", "#F8FAFC"),
+    "Material UI (MUI)": (f"{_DEVICON}/materialui/materialui-original.svg", "#007FFF"),
+    "Ant Design": (f"{_DEVICON}/antdesign/antdesign-original.svg", "#1677FF"),
+    "Chakra UI": (f"{_SIMPLE}/chakraui/319795", "#319795"),
+    "Mantine": (f"{_SIMPLE}/mantine/339AF0", "#339AF0"),
+    "Radix UI": (f"{_SIMPLE}/radixui/FFFFFF", "#E2E8F0"),
+    "DaisyUI": (f"{_SIMPLE}/daisyui/1AD1A5", "#1AD1A5"),
+    "Bootstrap": (f"{_DEVICON}/bootstrap/bootstrap-original.svg", "#7952B3"),
+    "Vuetify": (f"{_DEVICON}/vuetify/vuetify-original.svg", "#1867C0"),
+    "PrimeVue": (f"{_SIMPLE}/primevue/41B883", "#41B883"),
+    "Quasar UI": (f"{_DEVICON}/quasar/quasar-original.svg", "#1976D2"),
+    "Angular Material": (f"{_DEVICON}/angularmaterial/angularmaterial-original.svg", "#DD0031"),
+    "Bulma": (f"{_DEVICON}/bulma/bulma-plain.svg", "#00D1B2"),
+    # Routing
+    "React Router": (f"{_DEVICON}/reactrouter/reactrouter-original.svg", "#CA4245"),
+    "File-System SSR Router (Next / Nuxt / Astro)": (f"{_SIMPLE}/nextdotjs/38BDF8", "#38BDF8"),
+    "Vue Router": (f"{_DEVICON}/vuejs/vuejs-original.svg", "#4FC08D"),
+    "Angular Router": (f"{_DEVICON}/angular/angular-original.svg", "#DD0031"),
+    "TanStack Router": (f"{_SIMPLE}/reactquery/10B981", "#10B981"),
+    "SvelteKit / Nativo SPA Router": (f"{_DEVICON}/svelte/svelte-original.svg", "#FF3E00"),
+    # Data Fetching
+    "TanStack Query": (f"{_SIMPLE}/reactquery/FF4154", "#FF4154"),
+    "Axios": (f"{_DEVICON}/axios/axios-plain.svg", "#5A29E4"),
+    "SWR": (f"{_SIMPLE}/swr/FFFFFF", "#F8FAFC"),
+    "Apollo Client (GraphQL)": (f"{_SIMPLE}/apollographql/311C87", "#8B5CF6"),
+    "tRPC": (f"{_DEVICON}/trpc/trpc-original.svg", "#398CCB"),
+    "URQL (GraphQL)": (f"{_DEVICON}/graphql/graphql-plain.svg", "#E10098"),
+    "Relay (GraphQL)": (f"{_DEVICON}/graphql/graphql-plain.svg", "#F26B00"),
+    "Fetch API Nativo / Ky": (f"{_DEVICON}/javascript/javascript-original.svg", "#FACC15"),
+    # Backends
+    "Node.js + Express": (f"{_DEVICON}/nodejs/nodejs-original.svg", "#5FA04E"),
+    "NestJS": (f"{_DEVICON}/nestjs/nestjs-original.svg", "#E0234E"),
+    "Fastify (Node.js)": (f"{_SIMPLE}/fastify/FFFFFF", "#F8FAFC"),
+    "FastAPI (Python)": (f"{_DEVICON}/fastapi/fastapi-original.svg", "#009688"),
+    "Django (Python)": (f"{_SIMPLE}/django/44B78B", "#44B78B"),
+    "Flask (Python)": (f"{_SIMPLE}/flask/FFFFFF", "#E2E8F0"),
+    "Spring Boot (Java)": (f"{_DEVICON}/spring/spring-original.svg", "#6DB33F"),
+    "Go (Gin / Fiber)": (f"{_DEVICON}/go/go-original-wordmark.svg", "#00ADD8"),
+    "ASP.NET Core (C#)": (f"{_DEVICON}/dotnetcore/dotnetcore-original.svg", "#512BD4"),
+    "Laravel (PHP)": (f"{_DEVICON}/laravel/laravel-original.svg", "#FF2D20"),
+    "Ruby on Rails": (f"{_DEVICON}/rails/rails-plain.svg", "#CC0000"),
+    "Hono (Edge / Node / Bun)": (f"{_SIMPLE}/hono/E36002", "#E36002"),
+    # ORM
+    "Prisma": (f"{_SIMPLE}/prisma/38BDF8", "#38BDF8"),
+    "Drizzle ORM": (f"{_SIMPLE}/drizzle/C5F74F", "#C5F74F"),
+    "TypeORM": (f"{_SIMPLE}/typeorm/FE0803", "#FE0803"),
+    "Sequelize": (f"{_DEVICON}/sequelize/sequelize-original.svg", "#52B0E7"),
+    "Mongoose (MongoDB ODM)": (f"{_DEVICON}/mongoose/mongoose-original.svg", "#880000"),
+    "SQLAlchemy": (f"{_DEVICON}/sqlalchemy/sqlalchemy-original.svg", "#D71F00"),
+    "Django ORM": (f"{_SIMPLE}/django/44B78B", "#44B78B"),
+    "Hibernate / Spring Data JPA": (f"{_DEVICON}/hibernate/hibernate-original.svg", "#BCAE79"),
+    "Entity Framework Core": (f"{_DEVICON}/dotnetcore/dotnetcore-original.svg", "#68217A"),
+    "GORM / sqlc (Go)": (f"{_DEVICON}/go/go-original.svg", "#00ADD8"),
+    "Eloquent ORM (Laravel)": (f"{_DEVICON}/laravel/laravel-original.svg", "#FF2D20"),
+    "ActiveRecord (Rails)": (f"{_DEVICON}/ruby/ruby-original.svg", "#CC342D"),
+    # Auth
+    "JWT + OAuth2 Estándar": (f"{_SIMPLE}/jsonwebtokens/FB015B", "#FB015B"),
+    "Better Auth": (f"{_SIMPLE}/typescript/10B981", "#10B981"),
+    "Auth.js (NextAuth)": (f"{_SIMPLE}/auth0/38BDF8", "#38BDF8"),
+    "Auth0 (Okta)": (f"{_SIMPLE}/auth0/EB5424", "#EB5424"),
+    "Keycloak (IAM Open-Source)": (f"{_SIMPLE}/keycloak/4D4D4D", "#00B8E6"),
+    "Clerk": (f"{_SIMPLE}/clerk/6C47FF", "#6C47FF"),
+    "Supabase / Firebase Auth": (f"{_DEVICON}/supabase/supabase-original.svg", "#3ECF8E"),
+    "Passport.js (Legacy Node)": (f"{_SIMPLE}/passport/34E27A", "#34E27A"),
+    "Seguridad Nativa Framework (Spring/Django/Identity)": (f"{_DEVICON}/spring/spring-original.svg", "#10B981"),
+    # Validation
+    "Zod": (f"{_SIMPLE}/zod/3E67B1", "#3E67B1"),
+    "Valibot": (f"{_SIMPLE}/typescript/F59E0B", "#F59E0B"),
+    "Class Validator": (f"{_DEVICON}/nestjs/nestjs-original.svg", "#E0234E"),
+    "Joi": (f"{_DEVICON}/nodejs/nodejs-original.svg", "#38BDF8"),
+    "Yup": (f"{_DEVICON}/javascript/javascript-original.svg", "#A855F7"),
+    "Pydantic v2 (Python)": (f"{_SIMPLE}/pydantic/E92063", "#E92063"),
+    "Jakarta Bean Validation / Hibernate Validator": (f"{_DEVICON}/java/java-original.svg", "#F89820"),
+    "Validador Nativo (Go Validator / FluentValidation / Laravel)": (f"{_DEVICON}/go/go-original.svg", "#00ADD8"),
+    # Logging
+    "Pino": (f"{_DEVICON}/nodejs/nodejs-original.svg", "#68A063"),
+    "Winston": (f"{_DEVICON}/nodejs/nodejs-original.svg", "#94A3B8"),
+    "Morgan": (f"{_SIMPLE}/express/FFFFFF", "#CBD5E1"),
+    "Bunyan (Legacy)": (f"{_DEVICON}/nodejs/nodejs-original.svg", "#F59E0B"),
+    "Loguru / Structlog (Python)": (f"{_DEVICON}/python/python-original.svg", "#3776AB"),
+    "SLF4J + Logback / Log4j2 (JVM)": (f"{_DEVICON}/java/java-original.svg", "#ED8B00"),
+    "Serilog / Zap / Monolog (Nativo Backend)": (f"{_DEVICON}/dotnetcore/dotnetcore-original.svg", "#6366F1"),
+    "OpenTelemetry + Grafana/ELK": (f"{_SIMPLE}/opentelemetry/F5A800", "#F5A800"),
+    # Databases
+    "PostgreSQL": (f"{_DEVICON}/postgresql/postgresql-original.svg", "#336791"),
+    "MySQL": (f"{_DEVICON}/mysql/mysql-original.svg", "#4479A1"),
+    "MongoDB": (f"{_DEVICON}/mongodb/mongodb-original.svg", "#47A248"),
+    "Supabase (PostgreSQL + Realtime)": (f"{_DEVICON}/supabase/supabase-original.svg", "#3ECF8E"),
+    "SQLite / LibSQL (Turso)": (f"{_DEVICON}/sqlite/sqlite-original.svg", "#0F80CC"),
+    "MariaDB": (f"{_DEVICON}/mariadb/mariadb-original.svg", "#C0765A"),
+    "Microsoft SQL Server": (f"{_DEVICON}/microsoftsqlserver/microsoftsqlserver-original.svg", "#CC2927"),
+    "Redis Stack (In-Memory)": (f"{_DEVICON}/redis/redis-original.svg", "#DC382D"),
+    "Amazon DynamoDB": (f"{_DEVICON}/dynamodb/dynamodb-original.svg", "#4053D6"),
+    "Cloud Firestore / Firebase": (f"{_DEVICON}/firebase/firebase-original.svg", "#FFCA28"),
+    "CockroachDB": (f"{_SIMPLE}/cockroachlabs/6933FF", "#6933FF"),
+    "Elasticsearch": (f"{_DEVICON}/elasticsearch/elasticsearch-original.svg", "#00BFB3"),
+    "Apache Cassandra": (f"{_DEVICON}/cassandra/cassandra-original.svg", "#1287B1"),
+    "Neo4j": (f"{_DEVICON}/neo4j/neo4j-original.svg", "#018BFF"),
+    # Cloud
+    "Amazon Web Services (AWS)": (f"{_DEVICON}/amazonwebservices/amazonwebservices-original-wordmark.svg", "#FF9900"),
+    "Google Cloud Platform (GCP)": (f"{_DEVICON}/googlecloud/googlecloud-original.svg", "#4285F4"),
+    "Microsoft Azure": (f"{_DEVICON}/azure/azure-original.svg", "#0078D4"),
+    "Vercel": (f"{_SIMPLE}/vercel/FFFFFF", "#F8FAFC"),
+    "Cloudflare Workers / Pages": (f"{_DEVICON}/cloudflare/cloudflare-original.svg", "#F38020"),
+    "DigitalOcean": (f"{_DEVICON}/digitalocean/digitalocean-original.svg", "#0080FF"),
+    "Railway / Render": (f"{_SIMPLE}/railway/FFFFFF", "#A855F7"),
+    "Netlify": (f"{_DEVICON}/netlify/netlify-original.svg", "#00C7B7"),
+    "Heroku (Legacy PaaS)": (f"{_DEVICON}/heroku/heroku-original.svg", "#6762A6"),
+    # Optional modules
+    "Apache ECharts": (f"{_SIMPLE}/apacheecharts/AA344D", "#AA344D"),
+    "Recharts": (f"{_DEVICON}/react/react-original.svg", "#22D3EE"),
+    "Chart.js": (f"{_DEVICON}/chartjs/chartjs-original.svg", "#FF6384"),
+    "D3.js": (f"{_DEVICON}/d3js/d3js-original.svg", "#F9A03C"),
+    "Socket.IO": (f"{_SIMPLE}/socketdotio/FFFFFF", "#F8FAFC"),
+    "WebSockets Nativo (ws / FastAPI WS / Gorilla / SignalR)": (f"{_SIMPLE}/fastapi/10B981", "#10B981"),
+    "Pusher / Ably / Supabase Realtime": (f"{_SIMPLE}/pusher/300D4F", "#3ECF8E"),
+    "BullMQ + Redis": (f"{_DEVICON}/redis/redis-original.svg", "#EF4444"),
+    "RabbitMQ / Celery": (f"{_DEVICON}/rabbitmq/rabbitmq-original.svg", "#FF6600"),
+    "Apache Kafka": (f"{_SIMPLE}/apachekafka/FFFFFF", "#E2E8F0"),
+    "Vitest + Playwright": (f"{_DEVICON}/vitest/vitest-original.svg", "#6E9F18"),
+    "Jest + Cypress": (f"{_DEVICON}/jest/jest-plain.svg", "#C21325"),
+    "Pytest + Playwright": (f"{_DEVICON}/pytest/pytest-original.svg", "#0A9EDC"),
+    "JUnit 5 / xUnit / Go Test + Testcontainers": (f"{_DEVICON}/junit/junit-original.svg", "#25A162"),
+}
+
+
+def _resolver_marca_visual(nombre: str, cat_idx: int) -> Tuple[str, str]:
+    if nombre in _LOGOS_TECNOLOGIAS:
+        return _LOGOS_TECNOLOGIAS[nombre]
+    paleta_capas = ["#FF5E3A", "#A855F7", "#38BDF8", "#F59E0B", "#10B981", "#22C55E"]
+    return "", paleta_capas[cat_idx % len(paleta_capas)]
+
+
 def _clamp(val: float, lo: float = 0.05, hi: float = 0.99) -> float:
     return max(lo, min(hi, val))
 
@@ -712,6 +882,8 @@ def construir_base_conocimientos() -> Tuple[Dict[int, Dict[int, TecnologiaInfo]]
             bonus_ts = 0.04 if "typescript" in d.get("caps", set()) or d["lang"] in ("Rust", "Go", "C#", "Java/Kotlin") else 0.0
             seguridad = _clamp(0.72 + (0.24 * mantenimiento) - (0.14 * vulns) + bonus_ts)
 
+            icono_url, color_marca = _resolver_marca_visual(nombre, cat_idx)
+
             catalogo_rico[cat_idx][id_gen] = TecnologiaInfo(
                 id_gen=id_gen,
                 categoria_idx=cat_idx,
@@ -721,6 +893,8 @@ def construir_base_conocimientos() -> Tuple[Dict[int, Dict[int, TecnologiaInfo]]
                 lenguaje=d["lang"],
                 descripcion=descripcion,
                 url=url,
+                icono_url=icono_url,
+                color_marca=color_marca,
                 popularidad=popularidad,
                 mantenimiento=mantenimiento,
                 talento=talento,
