@@ -41,7 +41,7 @@ const HERO_SHOWCASES = [
             { cat_idx: 0, id_gen: 2, nombre: 'Next.js', capa: 'Frontend SSR', icono_url: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF', color_marca: '#F8FAFC', meta: '138.8k ★ • SSR + Edge', edge: 'Sinergia 99% • App Router + Hydrate' },
             { cat_idx: 5, id_gen: 3, nombre: 'Fastify (Node.js)', capa: 'Motor API', icono_url: 'https://cdn.simpleicons.org/fastify/FFFFFF', color_marca: '#38BDF8', meta: '55 MB base • Baja latencia', edge: 'Sinergia 98% • Pool Tipado Drizzle' },
             { cat_idx: 10, id_gen: 1, nombre: 'PostgreSQL', capa: 'Persistencia ACID', icono_url: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg', color_marca: '#336791', meta: '14,529 devs SO • #1 Admirada', edge: 'Sinergia 97% • Réplicas Multi-AZ' },
-            { cat_idx: 11, id_gen: 1, nombre: 'Amazon Web Services (AWS)', capa: 'Cloud Infra', icono_url: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg', color_marca: '#FF9900', meta: '10,618 devs SO • SLA 99.99%' },
+            { cat_idx: 11, id_gen: 1, nombre: 'Amazon Web Services (AWS)', capa: 'Cloud Infra', icono_url: '/static/aws.svg', color_marca: '#FF9900', meta: '10,618 devs SO • SLA 99.99%' },
         ],
     },
     {
@@ -159,16 +159,16 @@ function renderHeroShowcase() {
 
     container.innerHTML = stage.nodes.map(n => `
         <div>
-            <div class="topo-node-row" tabindex="0" role="button" aria-label="Inspeccionar ${escapeHtml(n.nombre)}" onclick="openTechInspector(${n.cat_idx}, ${n.id_gen})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTechInspector(${n.cat_idx}, ${n.id_gen});}">
-                <div class="topo-node-left">
+            <button type="button" class="topo-node-row" aria-label="Inspeccionar ${escapeHtml(n.nombre)}" onclick="openTechInspector(${n.cat_idx}, ${n.id_gen})">
+                <span class="topo-node-left">
                     ${renderTechLogoHtml(n)}
-                    <div>
-                        <div style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; font-weight:700; letter-spacing:0.05em">${escapeHtml(n.capa)}</div>
-                        <div style="font-size:0.93rem; font-weight:700; color:#fff">${escapeHtml(n.nombre)}</div>
-                    </div>
-                </div>
-                <span class="pill pill-muted mono" style="font-size:0.69rem">${escapeHtml(n.meta)}</span>
-            </div>
+                    <span style="min-width:0">
+                        <span style="display:block; font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; font-weight:700; letter-spacing:0.05em">${escapeHtml(n.capa)}</span>
+                        <span style="display:block; font-size:0.92rem; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${escapeHtml(n.nombre)}</span>
+                    </span>
+                </span>
+                <span class="pill pill-muted mono" style="font-size:0.68rem">${escapeHtml(n.meta)}</span>
+            </button>
             ${n.edge ? `<div class="topo-connector"><span>⇣</span><span>${escapeHtml(n.edge)}</span></div>` : ''}
         </div>
     `).join('');
@@ -198,11 +198,15 @@ function initNavigation() {
 }
 
 function toggleMobileSidebar() {
-    document.getElementById('app-sidebar')?.classList.toggle('mobile-open');
+    const sb = document.getElementById('app-sidebar');
+    const bd = document.getElementById('sidebar-mobile-backdrop');
+    const open = sb?.classList.toggle('mobile-open');
+    bd?.classList.toggle('open', Boolean(open));
 }
 
 function closeMobileSidebar() {
     document.getElementById('app-sidebar')?.classList.remove('mobile-open');
+    document.getElementById('sidebar-mobile-backdrop')?.classList.remove('open');
 }
 
 function switchView(viewName) {
@@ -253,11 +257,11 @@ function updateActiveProjectHeaderChip() {
     const dot = document.getElementById('nav-results-dot');
     const proj = STATE.currentResult || STATE.history[0];
     if (proj && proj.top_3 && proj.top_3[0]) {
-        if (chip) chip.style.display = 'inline-flex';
+        chip?.classList.add('visible');
         if (txt) txt.textContent = `${proj.nombre_proyecto} (${proj.top_3[0].metrics.aptitud.toFixed(3)})`;
         if (dot) dot.style.display = 'inline-block';
     } else {
-        if (chip) chip.style.display = 'none';
+        chip?.classList.remove('visible');
         if (dot) dot.style.display = 'none';
     }
 }
@@ -778,7 +782,7 @@ function showTechInspectorData(tec) {
             <div class="weight-box">
                 <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase">Último Commit / CVEs</div>
                 <div class="mono" style="font-size:0.86rem; font-weight:700; margin-top:2px">
-                    ${escapeHtml(tec.ultimo_commit)} • ${tec.vulnerabilidades_conocidas} CVEs
+                    ${escapeHtml(tec.ultimo_commit)} • ${tec.vulnerabilidades_conocidas} ${tec.vulnerabilidades_conocidas === 1 ? 'CVE' : 'CVEs'}
                 </div>
             </div>
         </div>
@@ -1036,9 +1040,13 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
         ctx.fillText(val.toFixed(2), 8, y + 4);
     }
 
-    const stepX = Math.max(1, Math.floor(historial.length / 6));
+    const stepX = Math.max(1, Math.ceil(historial.length / 6));
+    const minGapIdx = Math.max(2, Math.floor(stepX * 0.55));
     historial.forEach((d, idx) => {
-        if (idx === 0 || idx === historial.length - 1 || (idx + 1) % stepX === 0) {
+        const isFirst = idx === 0;
+        const isLast = idx === historial.length - 1;
+        const isTick = (idx + 1) % stepX === 0 && (historial.length - 1 - idx) >= minGapIdx && idx >= minGapIdx;
+        if (isFirst || isLast || isTick) {
             ctx.fillText(`G${d.generacion}`, xOf(idx) - 10, h - 13);
         }
     });
@@ -1144,8 +1152,8 @@ function drawRadarCanvas(canvas, top3) {
     ];
 
     const cx = w / 2;
-    const cy = h / 2 + 12;
-    const radius = Math.min(w, h) * 0.33;
+    const cy = h / 2 + 14;
+    const radius = Math.min(w * 0.24, h * 0.30);
     const n = axes.length;
     const angleOf = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
 
@@ -1164,7 +1172,7 @@ function drawRadarCanvas(canvas, top3) {
         ctx.stroke();
     }
 
-    ctx.font = '600 10.8px Plus Jakarta Sans, sans-serif';
+    ctx.font = '600 10.2px Plus Jakarta Sans, sans-serif';
     ctx.fillStyle = '#cbd5e1';
     axes.forEach((ax, i) => {
         const a = angleOf(i);
@@ -1173,9 +1181,9 @@ function drawRadarCanvas(canvas, top3) {
         ctx.lineTo(cx + radius * Math.cos(a), cy + radius * Math.sin(a));
         ctx.stroke();
 
-        const lx = cx + (radius + 20) * Math.cos(a);
-        const ly = cy + (radius + 17) * Math.sin(a);
-        ctx.textAlign = Math.abs(Math.cos(a)) < 0.2 ? 'center' : (Math.cos(a) > 0 ? 'left' : 'right');
+        const lx = cx + (radius + 15) * Math.cos(a);
+        const ly = cy + (radius + 14) * Math.sin(a);
+        ctx.textAlign = Math.abs(Math.cos(a)) < 0.22 ? 'center' : (Math.cos(a) > 0 ? 'left' : 'right');
         ctx.fillText(ax.label, lx, ly + 4);
     });
     ctx.textAlign = 'left';

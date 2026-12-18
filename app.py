@@ -87,7 +87,7 @@ PRESETS_PROYECTOS = [
     },
     {
         "id": "social_graphql_rt",
-        "nombre": "Red Social Tiempo Real + GraphQL",
+        "nombre": "Red Social Live + GraphQL",
         "descripcion": "Feed interactivo con suscripciones WebSocket, API GraphQL y soporte offline/PWA.",
         "nombre_proyecto": "PulseNet Comunidad Live",
         "tipo_sistema": "red_social",
@@ -95,6 +95,17 @@ PRESETS_PROYECTOS = [
         "generaciones": 55,
         "poblacion": 100,
         "requerimientos": {"tiempo_real": 1, "graphql": 1, "soporte_offline": 1, "alta_disponibilidad": 1},
+    },
+    {
+        "id": "bi_analytics_dashboard",
+        "nombre": "Dashboard BI & Telemetría",
+        "descripcion": "Plataforma analítica con visualización intensiva de datos, streaming en vivo y OAuth2.",
+        "nombre_proyecto": "DataPulse BI Analytics",
+        "tipo_sistema": "dashboard",
+        "usuarios_concurrentes": 7500,
+        "generaciones": 50,
+        "poblacion": 100,
+        "requerimientos": {"tiempo_real": 1, "alta_disponibilidad": 1, "typescript": 1, "autenticacion_oauth": 1},
     },
 ]
 

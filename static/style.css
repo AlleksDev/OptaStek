@@ -217,16 +217,22 @@ body {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .kbd-shortcut {
     font-family: var(--font-mono);
     font-size: 0.68rem;
-    padding: 0.12rem 0.4rem;
+    padding: 0.12rem 0.42rem;
     border-radius: 5px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--border-strong);
     color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .sidebar-group-label {
@@ -408,11 +414,12 @@ body {
 .header-quick-actions {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.55rem;
+    flex-shrink: 0;
 }
 
 .active-project-chip {
-    display: inline-flex;
+    display: none;
     align-items: center;
     gap: 0.45rem;
     padding: 0.3rem 0.75rem;
@@ -421,11 +428,15 @@ body {
     border: 1px solid var(--border-strong);
     font-size: 0.78rem;
     color: var(--text-secondary);
-    max-width: 260px;
+    max-width: 245px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: pointer;
+}
+
+.active-project-chip.visible {
+    display: inline-flex;
 }
 
 .active-project-chip:hover {
@@ -638,17 +649,22 @@ body {
 
 .hero-grid {
     display: grid;
-    grid-template-columns: 1.18fr 1fr;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
     gap: 2.2rem;
     align-items: center;
 }
 
+.hero-grid > * {
+    min-width: 0;
+}
+
 .hero-title {
-    font-size: clamp(1.85rem, 3vw, 2.65rem);
+    font-size: clamp(1.6rem, 3vw, 2.65rem);
     font-weight: 800;
-    line-height: 1.14;
+    line-height: 1.15;
     letter-spacing: -0.03em;
     margin-bottom: 1rem;
+    overflow-wrap: break-word;
 }
 
 .hero-title .accent {
@@ -736,16 +752,21 @@ body {
 }
 
 .topo-node-row {
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.65rem;
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 11px;
     padding: 0.65rem 0.85rem;
     cursor: pointer;
     transition: all 0.18s ease;
+    font-family: inherit;
+    color: inherit;
+    text-align: left;
+    min-width: 0;
 }
 
 .topo-node-row:hover {
@@ -758,6 +779,7 @@ body {
     display: flex;
     align-items: center;
     gap: 0.7rem;
+    min-width: 0;
 }
 
 .topo-connector {
@@ -963,7 +985,7 @@ body {
 /* Presets Simétricos con Subgrid */
 .presets-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.95rem;
     margin-bottom: 1.75rem;
 }
@@ -1630,7 +1652,7 @@ table.data-table tr:hover td {
 
 .history-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
     gap: 1.1rem;
     margin-bottom: 2rem;
 }
@@ -1643,9 +1665,15 @@ table.data-table tr:hover td {
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    padding: 1.3rem;
+    padding: 1.25rem;
     box-shadow: var(--glass-edge);
     transition: border-color 0.18s;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.history-card > * {
+    min-width: 0;
 }
 
 .history-card:hover {
@@ -1863,6 +1891,9 @@ table.data-table tr:hover td {
     .grid-2 {
         grid-template-columns: 1fr;
     }
+    .presets-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .pipeline-steps {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1882,7 +1913,7 @@ table.data-table tr:hover td {
 
 @media (max-width: 900px) {
     .workspace-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     .app-sidebar {
         position: fixed;
@@ -1898,31 +1929,52 @@ table.data-table tr:hover td {
     }
     .mobile-menu-btn {
         display: inline-flex;
+        flex-shrink: 0;
+    }
+    .active-project-chip.visible {
+        display: none;
+    }
+    .hide-sm {
+        display: none;
     }
     .workspace-header {
-        padding: 0 1rem;
+        padding: 0 0.9rem;
     }
     .app-shell {
-        padding: 1.25rem 1rem 4rem;
+        padding: 1.2rem 0.95rem 4rem;
     }
 }
 
 @media (max-width: 600px) {
+    .hide-xs,
+    .bc-root,
+    .bc-sep {
+        display: none;
+    }
     .hero-panel {
-        padding: 1.5rem 1.15rem;
+        padding: 1.25rem 1rem;
+    }
+    .hero-eyebrow {
+        font-size: 0.67rem;
+        white-space: normal;
+    }
+    .hero-topology-stage {
+        padding: 0.9rem;
+    }
+    .topo-node-row {
+        flex-wrap: wrap;
+    }
+    .presets-grid,
+    .req-cards-grid,
+    .pipeline-steps,
+    .kpi-strip,
+    .cause-branches,
+    .history-grid {
+        grid-template-columns: 1fr;
     }
     .hero-metrics-bar,
     .domain-selector-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .req-cards-grid,
-    .pipeline-steps,
-    .kpi-strip,
-    .cause-branches {
-        grid-template-columns: 1fr;
-    }
-    .active-project-chip {
-        display: none;
     }
 }
 

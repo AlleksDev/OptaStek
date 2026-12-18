@@ -668,7 +668,7 @@ _LOGOS_TECNOLOGIAS: Dict[str, Tuple[str, str]] = {
     "Apache Cassandra": (f"{_DEVICON}/cassandra/cassandra-original.svg", "#1287B1"),
     "Neo4j": (f"{_DEVICON}/neo4j/neo4j-original.svg", "#018BFF"),
     # Cloud
-    "Amazon Web Services (AWS)": (f"{_DEVICON}/amazonwebservices/amazonwebservices-original-wordmark.svg", "#FF9900"),
+    "Amazon Web Services (AWS)": ("/static/aws.svg", "#FF9900"),
     "Google Cloud Platform (GCP)": (f"{_DEVICON}/googlecloud/googlecloud-original.svg", "#4285F4"),
     "Microsoft Azure": (f"{_DEVICON}/azure/azure-original.svg", "#0078D4"),
     "Vercel": (f"{_SIMPLE}/vercel/FFFFFF", "#F8FAFC"),

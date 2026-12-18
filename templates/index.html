@@ -98,6 +98,9 @@
             </div>
         </aside>
 
+        <!-- Fondo oscuro móvil para cerrar sidebar al tocar fuera -->
+        <div id="sidebar-mobile-backdrop" class="drawer-backdrop" onclick="closeMobileSidebar()"></div>
+
         <!-- =====================================================================
              ÁREA PRINCIPAL DE TRABAJO (WORKSPACE)
              ===================================================================== -->
@@ -113,18 +116,18 @@
                 </div>
 
                 <div class="header-quick-actions">
-                    <button type="button" id="header-active-project" class="active-project-chip" data-nav="results" style="display:none" title="Ver último resultado activo">
+                    <button type="button" id="header-active-project" class="active-project-chip" data-nav="results" title="Ver último resultado activo">
                         <span class="status-dot-live"></span>
                         <span id="header-active-project-text">Proyecto Activo</span>
                     </button>
-                    <button type="button" class="btn btn-ghost btn-sm" onclick="openCommandPalette()" title="Búsqueda global">
+                    <button type="button" class="btn btn-ghost btn-sm header-search-btn" onclick="openCommandPalette()" title="Búsqueda global">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <span>Explorar</span>
-                        <kbd class="kbd-shortcut">Ctrl K</kbd>
+                        <span class="hide-xs">Explorar</span>
+                        <kbd class="kbd-shortcut hide-sm">Ctrl K</kbd>
                     </button>
                     <button type="button" class="btn btn-primary btn-sm" data-nav="optimizer">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                        <span>Optimizar Stack</span>
+                        <span>Optimizar<span class="hide-xs"> Stack</span></span>
                     </button>
                 </div>
             </header>
