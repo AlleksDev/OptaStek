@@ -300,6 +300,11 @@ def index():
     )
 
 
+@app.route("/favicon.ico")
+def favicon():
+    return send_from_directory(os.path.join(BASE_DIR, "static"), "logo.svg", mimetype="image/svg+xml")
+
+
 @app.route("/diagram_problem.png")
 def serve_diagram():
     return send_from_directory(BASE_DIR, "diagram_problem.png")
