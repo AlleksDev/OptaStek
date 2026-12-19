@@ -143,15 +143,15 @@ def _cargar_datasets_crudos() -> Tuple[Dict, Dict, Dict, Dict]:
                 bojs_map[key] = row
 
     sojs_map: Dict[str, Dict] = {}
-    for fname in ("stateofjs.json", "testing.json"):
+    for fname in ("stateofjs.json", "testing.json", "stateofjsbe.json"):
         fpath = os.path.join(DATA_DIR, fname)
         if os.path.exists(fpath):
             with open(fpath, "r", encoding="utf-8", errors="replace") as f:
                 raw = json.load(f)
                 if raw and isinstance(raw, list) and "data" in raw[0]:
-                    entries = raw[0]["data"]
-                    if isinstance(entries, list):
-                        for item in entries:
+                    data_node = raw[0]["data"]
+                    if isinstance(data_node, list):
+                        for item in data_node:
                             item_id = item.get("id", "").lower()
                             name_clean = (item.get("entity", {}).get("nameClean") or "").lower()
                             resp = item.get("responses", {})
@@ -168,6 +168,23 @@ def _cargar_datasets_crudos() -> Tuple[Dict, Dict, Dict, Dict]:
                                 sojs_map[item_id] = info
                             if name_clean:
                                 sojs_map[name_clean] = info
+                    elif isinstance(data_node, dict):
+                        editions = data_node.get("prenormalized", {}).get("allEditions", [])
+                        if editions:
+                            for b in editions[-1].get("buckets", []):
+                                b_id = (b.get("id") or "").lower()
+                                ent = b.get("entity") or {}
+                                name_clean = (ent.get("nameClean") or "").lower()
+                                pct = float(b.get("percentageSurvey") or 0.0) / 100.0
+                                info = {
+                                    "ratios": {"usage": max(0.05, pct * 10), "interest": 0.55, "retention": 0.78, "awareness": 0.35},
+                                    "url": ent.get("homepage", {}).get("url", ""),
+                                    "description": ent.get("descriptionClean", ""),
+                                }
+                                if b_id and b_id != "other_answers" and b_id not in sojs_map:
+                                    sojs_map[b_id] = info
+                                if name_clean and name_clean not in sojs_map:
+                                    sojs_map[name_clean] = info
 
     so_stats: Dict = {"total_rows": 0, "category_respondents": {}, "items": {}}
     so_path = os.path.join(DATA_DIR, "stackoverflow_survey_stats.json")
@@ -334,7 +351,7 @@ _DEFINICION_CATALOGO: Dict[int, List[Dict]] = {
          "ram_mb": 95, "ram_usr": 0.22, "rel": 12, "iss": 0.90, "vuln": 0, "caps": {"ssr", "multitenant", "autenticacion_oauth"}, "sys": {"e-commerce", "crm", "blog", "educativo", "tickets"}},
         {"nombre": "Ruby on Rails", "eco": "ruby", "lang": "Ruby", "bojs": None, "sojs": None, "so": ("Webframe", "Ruby on Rails"),
          "ram_mb": 160, "ram_usr": 0.28, "rel": 8, "iss": 0.89, "vuln": 0, "caps": {"ssr", "tiempo_real"}, "sys": {"saas", "marketplace", "e-commerce", "productividad"}},
-        {"nombre": "Hono (Edge / Node / Bun)", "eco": "node", "lang": "TypeScript", "bojs": "hono", "sojs": "hono", "so": None,
+        {"nombre": "Hono (Edge / Node / Bun)", "eco": "node", "lang": "TypeScript", "bojs": "hono", "sojs": "bun", "so": None,
          "ram_mb": 28, "ram_usr": 0.05, "rel": 16, "iss": 0.93, "vuln": 0, "caps": {"alta_disponibilidad", "typescript"}, "sys": {"blog", "saas", "productividad", "movil"}},
     ],
 
@@ -394,7 +411,7 @@ _DEFINICION_CATALOGO: Dict[int, List[Dict]] = {
          "ram_mb": 8, "ram_usr": 0.005, "rel": 11, "iss": 0.91, "vuln": 0, "caps": {"typescript"}, "sys": {"saas", "e-commerce", "dashboard", "productividad", "marketplace"}},
         {"nombre": "Valibot", "eco": "node", "lang": "TypeScript", "bojs": "valibot", "sojs": None, "so": None,
          "ram_mb": 3, "ram_usr": 0.002, "rel": 14, "iss": 0.93, "vuln": 0, "caps": {"typescript"}, "sys": {"blog", "e-commerce", "saas", "movil"}},
-        {"nombre": "Class Validator", "eco": "node", "lang": "TypeScript", "bojs": "class-validator", "sojs": None, "so": ("Webframe", "NestJS"),
+        {"nombre": "Class Validator", "eco": "node", "lang": "TypeScript", "bojs": "validator", "sojs": None, "so": ("Webframe", "NestJS"),
          "ram_mb": 12, "ram_usr": 0.008, "rel": 5, "iss": 0.82, "vuln": 0, "caps": {"typescript"}, "sys": {"erp", "saas", "crm", "fintech"}},
         {"nombre": "Joi", "eco": "node", "lang": "JavaScript/TS", "bojs": "joi", "sojs": None, "so": None,
          "ram_mb": 14, "ram_usr": 0.01, "rel": 6, "iss": 0.86, "vuln": 0, "caps": set(), "sys": {"e-commerce", "tickets"}},
@@ -416,7 +433,7 @@ _DEFINICION_CATALOGO: Dict[int, List[Dict]] = {
          "ram_mb": 16, "ram_usr": 0.008, "rel": 6, "iss": 0.85, "vuln": 0, "caps": set(), "sys": {"e-commerce", "crm", "tickets", "saas"}},
         {"nombre": "Morgan", "eco": "node", "lang": "JavaScript", "bojs": "morgan", "sojs": None, "so": None,
          "ram_mb": 6, "ram_usr": 0.003, "rel": 3, "iss": 0.82, "vuln": 0, "caps": set(), "sys": {"blog", "tickets", "educativo"}},
-        {"nombre": "Bunyan (Legacy)", "eco": "node", "lang": "JavaScript", "bojs": "bunyan", "sojs": None, "so": None,
+        {"nombre": "Bunyan (Legacy)", "eco": "node", "lang": "JavaScript", "bojs": None, "sojs": None, "so": None, "dias_commit": 740, "growth": -15.0,
          "ram_mb": 14, "ram_usr": 0.008, "rel": 1, "iss": 0.68, "vuln": 1, "caps": set(), "sys": {"tickets"}},
         {"nombre": "Loguru / Structlog (Python)", "eco": "python", "lang": "Python", "bojs": None, "sojs": None, "so": ("Language", "Python"),
          "ram_mb": 10, "ram_usr": 0.004, "rel": 9, "iss": 0.93, "vuln": 0, "caps": set(), "sys": {"dashboard", "saas", "educativo", "fintech", "erp"}},
@@ -716,6 +733,18 @@ def construir_base_conocimientos() -> Tuple[Dict[int, Dict[int, TecnologiaInfo]]
     bojs_map, sojs_map, so_stats, dataset_summary = _cargar_datasets_crudos()
     so_items = so_stats.get("items", {})
 
+    # Fecha de referencia dinámica basada en el commit más reciente del dataset (con piso SNAPSHOT_DATE)
+    ref_date = SNAPSHOT_DATE
+    for row in bojs_map.values():
+        lc = (row.get("last_commit") or "").strip()[:10]
+        if lc:
+            try:
+                dt_row = datetime.strptime(lc, "%Y-%m-%d")
+                if dt_row > ref_date:
+                    ref_date = dt_row
+            except ValueError:
+                pass
+
     # Referencia min-max logarítmica para estrellas de BestOfJS (umbral dataset 2k .. 250k)
     min_log_stars = math.log10(1500)
     span_log_stars = math.log10(250_000) - min_log_stars
@@ -752,8 +781,8 @@ def construir_base_conocimientos() -> Tuple[Dict[int, Dict[int, TecnologiaInfo]]
             fuentes = []
             stars = 0
             last_commit_str = "2026-03-25"
-            dias_commit = 16
-            monthly_growth = 45.0
+            dias_commit = int(d.get("dias_commit", 16))
+            monthly_growth = float(d.get("growth", 45.0))
             descripcion = f"Tecnología de {NOMBRES_CATEGORIAS[cat_idx]} ({d['lang']})."
             url = ""
 
@@ -774,7 +803,7 @@ def construir_base_conocimientos() -> Tuple[Dict[int, Dict[int, TecnologiaInfo]]
                     last_commit_str = bojs_row["last_commit"].strip()
                     try:
                         dt = datetime.strptime(last_commit_str[:10], "%Y-%m-%d")
-                        dias_commit = max(0, (SNAPSHOT_DATE - dt).days)
+                        dias_commit = max(0, (ref_date - dt).days)
                     except ValueError:
                         dias_commit = 20
                 if bojs_row.get("monthly_growth") not in (None, ""):
@@ -1057,12 +1086,18 @@ def calcular_compatibilidad_par(a: TecnologiaInfo, b: TecnologiaInfo) -> float:
     # 1. Coherencia dentro de la capa Frontend (categorías 0, 1, 2, 3, 4 y gráficas 12)
     fe_cats = {0, 1, 2, 3, 4, 12}
     if a.categoria_idx in fe_cats and b.categoria_idx in fe_cats:
-        # Regla especial para File-System SSR Router
+        # Regla especial para File-System SSR Router y redundancia de routers SPA en meta-frameworks SSR
         if b.nombre.startswith("File-System SSR Router") or a.nombre.startswith("File-System SSR Router"):
             otro = a if b.nombre.startswith("File-System SSR Router") else b
             if otro.categoria_idx == 0:
                 return 0.98 if otro.nombre in ("Next.js", "Nuxt", "Astro", "Svelte / SvelteKit", "Remix", "Qwik") else 0.35
             return 0.90
+
+        if a.categoria_idx == 0 and b.categoria_idx == 3:
+            if a.nombre in ("Next.js", "Remix") and b.nombre in ("React Router", "TanStack Router"):
+                return 0.52  # Meta-framework React ya incluye enrutador SSR integrado
+            if a.nombre == "Nuxt" and b.nombre == "Vue Router":
+                return 0.65  # Nuxt ya abstrae Vue Router por sistema de archivos
 
         if ea == "agnostic_fe" or eb == "agnostic_fe":
             return 0.92

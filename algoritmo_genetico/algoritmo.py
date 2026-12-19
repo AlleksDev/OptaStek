@@ -136,7 +136,6 @@ class AlgoritmoGenetico:
         self.inicializar()
 
         for gen in range(self.generaciones):
-            self.poblacion_actual.evaluar_todos(self.evaluador)
             inds = self.poblacion_actual.individuos
             mejor = self.poblacion_actual.mejor_individuo()
             peor = min(inds, key=lambda i: i.aptitud or 0.0)

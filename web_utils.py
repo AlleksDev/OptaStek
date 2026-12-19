@@ -1,13 +1,13 @@
 import base64
 import io
 import math
-import numpy as np
 
 COLORS = ["#ff5e3a", "#38bdf8", "#10b981"]
 
 
 def graficar_radar_top_3_b64(top_3):
     try:
+        import numpy as np
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt

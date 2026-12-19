@@ -181,9 +181,13 @@ class EvaluadorAptitud:
                 ram_db += t.ram_idle_mb + (registros_k * t.ram_por_usuario_mb * 10.0)
             else:
                 if t.ram_idle_mb > 0 or t.ram_por_usuario_mb > 0:
-                    ram_servidor += t.ram_idle_mb + (self.usuarios_concurrentes * t.ram_por_usuario_mb)
+                    # En Variables a optimizar.md, la concurrencia por usuario impacta directamente al motor Backend (capa 5)
+                    # y con factor compartido (25%) a librerías middleware en memoria de proceso
+                    factor_usr = 1.0 if t.categoria_idx == 5 else 0.25
+                    ram_servidor += t.ram_idle_mb + (self.usuarios_concurrentes * t.ram_por_usuario_mb * factor_usr)
                 if t.heap_idle_kb > 0 or t.heap_por_componente_kb > 0:
-                    heap_cliente_kb += t.heap_idle_kb + (comp_ui * t.heap_por_componente_kb)
+                    factor_comp = 1.0 if t.categoria_idx in (0, 2) else 0.35
+                    heap_cliente_kb += t.heap_idle_kb + (comp_ui * t.heap_por_componente_kb * factor_comp)
 
         ram_total_servidor = ram_servidor + ram_db
 
@@ -269,17 +273,18 @@ class EvaluadorAptitud:
         # Módulos opcionales esperados por el tipo de sistema o la escala de concurrencia
         if len(cromosoma) > 12:
             if self.perfil["graficas"]:
-                total_evaluadas += 1
-                aciertos_sistema += 1.0 if 12 in por_cat else 0.25
+                peso_graf = 1.8 if self.tipo_sistema in ("dashboard", "erp") else 1.2
+                total_evaluadas += peso_graf
+                aciertos_sistema += peso_graf if 12 in por_cat else 0.0
             if self.perfil["tiempo_real"] or self.requerimientos.get("tiempo_real") == 1:
-                total_evaluadas += 1
-                aciertos_sistema += 1.0 if (13 in por_cat or "tiempo_real" in todas_caps) else 0.25
+                total_evaluadas += 1.2
+                aciertos_sistema += 1.2 if (13 in por_cat or "tiempo_real" in todas_caps) else 0.15
             if self.usuarios_concurrentes >= self.perfil["colas_usr"]:
-                total_evaluadas += 1
-                aciertos_sistema += 1.0 if 14 in por_cat else 0.35
+                total_evaluadas += 1.2
+                aciertos_sistema += 1.2 if 14 in por_cat else 0.20
             if self.perfil["qa"] or self.usuarios_concurrentes >= 3000:
-                total_evaluadas += 1
-                aciertos_sistema += 1.0 if 15 in por_cat else 0.40
+                total_evaluadas += 1.0
+                aciertos_sistema += 1.0 if 15 in por_cat else 0.30
 
         score_afinidad = (aciertos_sistema / total_evaluadas) if total_evaluadas > 0 else 0.75
 

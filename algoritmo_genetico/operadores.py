@@ -76,12 +76,15 @@ class OperadoresGeneticos:
                     cromosoma_mutado[i] = nuevo
                     muto_alguno = True
 
-        # Garantizar al menos 1 gen mutado cuando el individuo fue elegido para mutar
+        # Garantizar al menos 1 gen genuinamente mutado cuando el individuo fue elegido para mutar
         if not muto_alguno and cromosoma_mutado:
             idx = random.randrange(len(cromosoma_mutado))
             min_val, max_val = self.limites_genes[idx]
             if max_val > min_val:
-                cromosoma_mutado[idx] = random.randint(min_val, max_val)
+                nuevo = random.randint(min_val, max_val)
+                if nuevo == cromosoma_mutado[idx]:
+                    nuevo = min_val + ((nuevo - min_val + 1) % (max_val - min_val + 1))
+                cromosoma_mutado[idx] = nuevo
 
         return Individuo(cromosoma_mutado)
 

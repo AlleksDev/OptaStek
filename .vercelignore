@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+main.py
+AUDITORIA_UI.md
+data/survey_results_public.csv

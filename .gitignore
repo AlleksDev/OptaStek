@@ -61,3 +61,8 @@ desktop.ini
 
 # Dataset crudo pesado (>100MB); se usa stackoverflow_survey_stats.json preagregado
 data/survey_results_public.csv
+
+# Vercel local build & link directory
+.vercel/
+
+.vercel
