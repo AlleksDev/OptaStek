@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Dict, List
 import uuid
 
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, jsonify, redirect, render_template, request, send_from_directory, url_for
 import os
 
 from algoritmo_genetico import (
@@ -21,8 +21,9 @@ from algoritmo_genetico import (
 )
 from web_utils import graficar_aptitudes_b64, graficar_radar_top_3_b64
 
-app = Flask(__name__)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PUBLIC_DIR = os.path.join(BASE_DIR, "public")
+app = Flask(__name__, static_folder=os.path.join(PUBLIC_DIR, "static"), static_url_path="/static")
 
 TIPOS_SISTEMA_UI = [
     {"id": "e-commerce", "nombre": "E-Commerce / Tienda Online", "icono": "shopping-bag"},
@@ -325,12 +326,12 @@ def index():
 
 @app.route("/favicon.ico")
 def favicon():
-    return send_from_directory(os.path.join(BASE_DIR, "static"), "logo.svg", mimetype="image/svg+xml")
+    return redirect(url_for("static", filename="logo.svg"), code=307)
 
 
 @app.route("/diagram_problem.png")
 def serve_diagram():
-    return send_from_directory(BASE_DIR, "diagram_problem.png")
+    return send_from_directory(PUBLIC_DIR, "diagram_problem.png")
 
 
 @app.route("/api/examples", methods=["GET"])

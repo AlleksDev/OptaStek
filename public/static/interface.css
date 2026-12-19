@@ -30,6 +30,25 @@
 }
 
 .mast {border-bottom:1px solid var(--border)}
+.site-footer {
+    border-top:1px solid var(--border);
+    padding:1.25rem var(--gutter);
+    text-align:center;
+    font-size:var(--small);
+    color:var(--text-muted);
+}
+.site-footer a {color:var(--text-main);text-underline-offset:.2em}
+body:has(#view-optimizer.active) .site-footer {
+    padding-bottom:calc(1.25rem + var(--bar-height,6rem));
+}
+.history-notice {
+    margin-bottom:1.5rem;
+    padding:1rem 1.25rem;
+    background:var(--bg-elevated);
+    border-radius:var(--radius-sm);
+}
+.history-notice h3 {font-size:1rem}
+.history-notice p {margin-top:.35rem;color:var(--text-muted);font-size:var(--small)}
 .bar,.app-shell {max-width:1376px;margin:auto;padding-inline:var(--gutter)}
 .bar,.brand,.tools,.icon,nav,.actions {display:flex;align-items:center;gap:var(--gap)}
 .bar {min-height:84px;justify-content:space-between;position:relative}
