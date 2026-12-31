@@ -1,4 +1,5 @@
 from datetime import datetime
+import math
 from typing import Any, Dict, List
 import uuid
 
@@ -198,18 +199,64 @@ def _generar_artefacto_despliegue(reporte_libs: List[Dict[str, Any]], nombre_pro
     }
 
 
+class ConfiguracionInvalida(ValueError):
+    """La petición trae un valor que el motor no puede usar. El mensaje se muestra al usuario."""
+
+
+CAMPOS_NUMERICOS = {
+    # campo: (tipo, valor por defecto, mínimo, máximo, nombre visible)
+    "usuarios_concurrentes": (int, 1000, 1, 2_000_000, "usuarios simultáneos"),
+    "generaciones": (int, 50, 5, 500, "generaciones"),
+    "poblacion": (int, 100, 10, 500, "población"),
+    "prob_cruza": (float, 0.75, 0.0, 1.0, "probabilidad de cruza"),
+    "prob_mut_ind": (float, 0.30, 0.0, 1.0, "mutación por individuo"),
+    "prob_mut_gen": (float, 0.12, 0.0, 1.0, "mutación por gen"),
+}
+
+
+def _leer_numero(payload: Dict[str, Any], campo: str):
+    tipo, defecto, minimo, maximo, nombre = CAMPOS_NUMERICOS[campo]
+    crudo = payload.get(campo)
+    if crudo is None or crudo == "":
+        return defecto
+    try:
+        valor = float(crudo)
+        if not math.isfinite(valor):
+            raise ValueError
+    except (TypeError, ValueError):
+        raise ConfiguracionInvalida(f"El valor de {nombre} no es un número.") from None
+    return tipo(max(minimo, min(maximo, valor)))
+
+
+def _leer_pesos(payload: Dict[str, Any]):
+    pesos = payload.get("pesos")
+    if not isinstance(pesos, dict) or not pesos:
+        return None
+    try:
+        limpios = {k: float(v) for k, v in pesos.items() if v is not None}
+        if not all(math.isfinite(v) for v in limpios.values()):
+            raise ValueError
+    except (TypeError, ValueError):
+        raise ConfiguracionInvalida("Los pesos de los criterios deben ser números.") from None
+    if limpios and not any(v > 0 for v in limpios.values()):
+        raise ConfiguracionInvalida("Al menos un criterio debe tener un peso mayor que cero.")
+    return limpios
+
+
 def _ejecutar_optimizacion(payload: Dict[str, Any]) -> Dict[str, Any]:
-    nombre_proyecto = (payload.get("nombre_proyecto") or "").strip() or "Proyecto sin título"
-    tipo_sistema = (payload.get("tipo_sistema") or "e-commerce").lower()
-    usuarios = max(1, min(2_000_000, int(payload.get("usuarios_concurrentes") or 1000)))
-    generaciones = max(5, min(500, int(payload.get("generaciones") or 50)))
-    poblacion = max(10, min(500, int(payload.get("poblacion") or 100)))
-    prob_cruza = max(0.0, min(1.0, float(payload.get("prob_cruza", 0.75))))
-    prob_mut_ind = max(0.0, min(1.0, float(payload.get("prob_mut_ind", 0.30))))
-    prob_mut_gen = max(0.0, min(1.0, float(payload.get("prob_mut_gen", 0.12))))
+    nombre_proyecto = str(payload.get("nombre_proyecto") or "").strip()[:80] or "Proyecto sin título"
+    tipo_sistema = str(payload.get("tipo_sistema") or "e-commerce").lower()
+    usuarios = _leer_numero(payload, "usuarios_concurrentes")
+    generaciones = _leer_numero(payload, "generaciones")
+    poblacion = _leer_numero(payload, "poblacion")
+    prob_cruza = _leer_numero(payload, "prob_cruza")
+    prob_mut_ind = _leer_numero(payload, "prob_mut_ind")
+    prob_mut_gen = _leer_numero(payload, "prob_mut_gen")
     incluir_opcionales = bool(payload.get("incluir_opcionales", True))
 
-    reqs_raw = payload.get("requerimientos") or {}
+    reqs_raw = payload.get("requerimientos")
+    if not isinstance(reqs_raw, dict):
+        reqs_raw = {}
     llaves_req = [
         "alta_disponibilidad",
         "tiempo_real",
@@ -222,7 +269,7 @@ def _ejecutar_optimizacion(payload: Dict[str, Any]) -> Dict[str, Any]:
     ]
     requerimientos_proyecto = {k: (1 if reqs_raw.get(k) else 0) for k in llaves_req}
 
-    pesos_usuario = payload.get("pesos") if isinstance(payload.get("pesos"), dict) else None
+    pesos_usuario = _leer_pesos(payload)
     limites = LIMITES_GENES_COMPLETO if incluir_opcionales else LIMITES_GENES_CORE
 
     ag = AlgoritmoGenetico(
@@ -312,6 +359,11 @@ def _ejecutar_optimizacion(payload: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+@app.errorhandler(ConfiguracionInvalida)
+def configuracion_invalida(error):
+    return jsonify({"error": str(error)}), 400
+
+
 @app.route("/")
 def index():
     total_opciones = sum(1 for c in CATALOGO_RICO.values() for t in c.values() if t.ecosistema != "none")
@@ -394,10 +446,10 @@ def api_catalog():
 
 @app.route("/api/compatibility", methods=["GET"])
 def api_compatibility():
-    cat_a = int(request.args.get("cat_a", 0))
-    id_a = int(request.args.get("id_a", 1))
-    cat_b = int(request.args.get("cat_b", 5))
-    id_b = int(request.args.get("id_b", 1))
+    cat_a = request.args.get("cat_a", 0, type=int)
+    id_a = request.args.get("id_a", 1, type=int)
+    cat_b = request.args.get("cat_b", 5, type=int)
+    id_b = request.args.get("id_b", 1, type=int)
 
     tec_a = obtener_info_tec(cat_a, id_a)
     tec_b = obtener_info_tec(cat_b, id_b)
@@ -428,7 +480,9 @@ def api_compatibility():
 
 @app.route("/api/optimize", methods=["POST"])
 def api_optimize():
-    payload = request.get_json(silent=True) or {}
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        raise ConfiguracionInvalida("La configuración recibida no se puede leer.")
     resultado = _ejecutar_optimizacion(payload)
     resultado.pop("_raw_top_3", None)
     return jsonify(resultado)
@@ -453,12 +507,12 @@ def run_ag():
     payload = {
         "nombre_proyecto": request.form.get("nombre_proyecto") or f"Proyecto {request.form.get('tipo_sistema', 'e-commerce').title()}",
         "tipo_sistema": request.form.get("tipo_sistema", "e-commerce"),
-        "usuarios_concurrentes": int(request.form.get("usuarios_concurrentes", 1000)),
-        "generaciones": int(request.form.get("generaciones", 50)),
-        "poblacion": int(request.form.get("poblacion", 100)),
-        "prob_cruza": float(request.form.get("prob_cruza", 0.75)),
-        "prob_mut_ind": float(request.form.get("prob_mut_ind", 0.30)),
-        "prob_mut_gen": float(request.form.get("prob_mut_gen", 0.12)),
+        "usuarios_concurrentes": request.form.get("usuarios_concurrentes"),
+        "generaciones": request.form.get("generaciones"),
+        "poblacion": request.form.get("poblacion"),
+        "prob_cruza": request.form.get("prob_cruza"),
+        "prob_mut_ind": request.form.get("prob_mut_ind"),
+        "prob_mut_gen": request.form.get("prob_mut_gen"),
         "requerimientos": reqs,
     }
     res = _ejecutar_optimizacion(payload)
