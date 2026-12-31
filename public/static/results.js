@@ -107,7 +107,6 @@ function selectProposal(idx) {
     const m = entry.metrics;
     document.querySelectorAll('[data-podium-idx]').forEach((btn, i) => btn.setAttribute('aria-pressed', i === STATE.selectedPodiumIdx));
 
-    swapText('kpi-fitness', m.aptitud.toFixed(4));
     swapText('kpi-ram', `${Math.round(m.ram_servidor_mb).toLocaleString('es-MX')} MB`);
     $id('kpi-ram-sub').textContent = `Con ${(res.config?.usuarios_concurrentes || 0).toLocaleString('es-MX')} usuarios, base de datos incluida`;
     swapText('kpi-heap', `${Math.round(m.heap_cliente_kb).toLocaleString('es-MX')} KB`);

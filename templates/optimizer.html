@@ -44,12 +44,12 @@
                     <h2 id="step-1-title" class="panel-title" tabindex="-1">Cuéntanos sobre el proyecto</h2>
                     <p class="step-lead">Con esto se estima la memoria necesaria y el tamaño de la aplicación.</p>
 
+                    <div class="field-row">
                     <div class="field-group">
                         <label class="field-label" for="nombre_proyecto">Nombre del proyecto</label>
                         <input type="text" id="nombre_proyecto" name="nombre_proyecto" maxlength="80" placeholder="Ej. Tienda en línea 2027" autocomplete="off" aria-describedby="help_nombre" required>
                         <p id="help_nombre" class="field-help">Así lo encontrarás después en tu historial.</p>
                     </div>
-
                     <div class="field-group">
                         <label class="field-label" for="tipo_sistema">Tipo de sistema</label>
                         <select id="tipo_sistema" name="tipo_sistema">
@@ -58,6 +58,7 @@
                             {% endfor %}
                         </select>
                         <p class="field-help">Elige el más parecido. En el siguiente paso te sugeriremos requisitos según esta opción.</p>
+                    </div>
                     </div>
 
                     <div class="field-group">

@@ -132,14 +132,21 @@ function renderCatalogPage(staggered = false) {
 }
 
 function techMemory(t) {
-    return t.ram_idle_mb > 0 ? `${t.ram_idle_mb} MB de RAM` : `${t.heap_idle_kb} KB en cliente`;
+    if (t.ram_idle_mb > 0) return [`${t.ram_idle_mb} MB`, 'en el servidor'];
+    if (t.heap_idle_kb > 0) return [`${t.heap_idle_kb} KB`, 'en el navegador'];
+    return ['Sin dato', ''];
 }
 
+// La fuente completa está en la ficha. Aquí basta con el dato principal y su apoyo.
 function techEvidence(t) {
-    return [
-        t.estrellas_github > 0 && `★ ${t.estrellas_github.toLocaleString('es-MX')}`,
-        t.so_usada > 0 && `${t.so_usada.toLocaleString('es-MX')} usuarios SO`,
-    ].filter(Boolean).join(' · ') || 'Sin dato';
+    const stars = t.estrellas_github > 0 && `★ ${t.estrellas_github.toLocaleString('es-MX')}`;
+    const users = t.so_usada > 0 && `${t.so_usada.toLocaleString('es-MX')} en Stack Overflow`;
+    if (stars) return [stars, users || 'en GitHub'];
+    return users ? [users, ''] : ['Sin dato', ''];
+}
+
+function twoLines([main, detail]) {
+    return main + (detail ? `<small>${detail}</small>` : '');
 }
 
 const CATALOG_SCORES = [['Popularidad', 'popularidad'], ['Mantenimiento', 'mantenimiento'], ['Talento', 'talento'], ['Tendencia', 'tendencia']];
@@ -163,8 +170,8 @@ function catalogTable(items) {
                     </td>
                     <td>${escapeHtml(t.categoria)}<small>${escapeHtml(t.grupo)}</small></td>
                     ${CATALOG_SCORES.map(([, key]) => `<td>${formatScorePill(t[key])}</td>`).join('')}
-                    <td class="mono">${techEvidence(t)}<small>${escapeHtml(t.fuente_datos)}</small></td>
-                    <td class="mono">${techMemory(t)}</td>
+                    <td class="mono">${twoLines(techEvidence(t))}</td>
+                    <td class="mono">${twoLines(techMemory(t))}</td>
                 </tr>`).join('')}
             </tbody>
         </table>`;
@@ -185,7 +192,7 @@ function catalogCards(items) {
                 <dl class="tech-card-scores">
                     ${CATALOG_SCORES.map(([label, key]) => `<div><dt>${label}</dt><dd>${formatScorePill(t[key])}</dd></div>`).join('')}
                 </dl>
-                <p class="tech-card-foot mono"><span>${techMemory(t)}</span><span>${techEvidence(t)}</span></p>
+                <p class="tech-card-foot mono"><span>${techMemory(t).join(' ')}</span><span>${techEvidence(t)[0]}</span></p>
             </li>`).join('')}
         </ul>`;
 }

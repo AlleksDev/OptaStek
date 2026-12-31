@@ -302,7 +302,7 @@ function showTechInspectorData(tec) {
         <div style="display:flex; flex-wrap:wrap; gap:var(--space-2); margin-bottom:var(--space-5)">${capsHtml}</div>
 
         <div style="font-size:var(--text-xs); color:var(--text-muted); margin-bottom:var(--space-5)">
-            Fuente de auditoría: <strong style="color:var(--text-secondary)">${escapeHtml(tec.fuente_datos)}</strong>
+            Fuente: <strong style="color:var(--text-secondary)">${escapeHtml(tec.fuente_datos)}</strong>
         </div>
 
         <div style="display:flex; gap:var(--space-2); flex-wrap:wrap">
@@ -689,7 +689,7 @@ function drawRadarCanvas(canvas, top3) {
     const cx = w / 2;
     const cy = h / 2 + 14;
     const narrow = w < 380;
-    const radius = narrow ? Math.min(w * 0.25, h * 0.30) : Math.min(w * 0.27, h * 0.33);
+    const radius = narrow ? Math.min(w * 0.25, h * 0.30) : Math.min(w * 0.30, h * 0.36);
     const n = axes.length;
     const angleOf = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
 

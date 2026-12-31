@@ -268,11 +268,11 @@ function renderSummary() {
     const rows = [
         ['Proyecto', cfg.nombre_proyecto || 'Sin nombre todavía', 0, !cfg.nombre_proyecto],
         ['Tipo', systemName(cfg.tipo_sistema), 0],
-        ['Usuarios a la vez', cfg.usuarios_concurrentes ? cfg.usuarios_concurrentes.toLocaleString('es-MX') : 'Sin indicar', 0, !cfg.usuarios_concurrentes],
+        ['Usuarios', cfg.usuarios_concurrentes ? cfg.usuarios_concurrentes.toLocaleString('es-MX') : 'Sin indicar', 0, !cfg.usuarios_concurrentes],
         ['Requisitos', reqs.join(', ') || 'Ninguno', 1],
-        ['Alcance', cfg.incluir_opcionales ? '16 capas, con opcionales' : '12 capas principales', 1],
+        ['Alcance', cfg.incluir_opcionales ? '16 capas' : '12 capas', 1],
         ['Prioridad', profile ? profile.closest('label').querySelector('strong').textContent : 'Personalizada', 2],
-        ['Búsqueda', `${cfg.generaciones} generaciones de ${cfg.poblacion}`, 2],
+        ['Búsqueda', `${cfg.generaciones} rondas de ${cfg.poblacion}`, 2],
     ];
     const box = $id('config-summary');
     if (!box.children.length) {
