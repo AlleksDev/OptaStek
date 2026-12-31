@@ -160,11 +160,11 @@ function renderHeroShowcase() {
                 <span class="topo-node-left">
                     ${renderTechLogoHtml(n)}
                     <span style="min-width:0">
-                        <span style="display:block; font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; font-weight:700; letter-spacing:0.05em">${escapeHtml(n.capa)}</span>
-                        <span style="display:block; font-size:0.92rem; font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${escapeHtml(n.nombre)}</span>
+                        <span style="display:block; font-size:var(--text-xs); color:var(--text-muted); text-transform:uppercase; font-weight:700; letter-spacing:0.05em">${escapeHtml(n.capa)}</span>
+                        <span style="display:block; font-size:var(--text-md); font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${escapeHtml(n.nombre)}</span>
                     </span>
                 </span>
-                <span class="pill pill-muted mono" style="font-size:0.68rem">${escapeHtml(n.meta)}</span>
+                <span class="pill pill-muted mono" style="font-size:var(--text-xs)">${escapeHtml(n.meta)}</span>
             </button>
             ${n.edge ? `<div class="topo-connector">${escapeHtml(n.edge)}</div>` : ''}
         </div>
@@ -246,45 +246,45 @@ function showTechInspectorData(tec) {
         : '<span class="pill pill-muted">Propósito general de capa</span>';
 
     content.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1.25rem">
-            <div style="display:flex; align-items:center; gap:0.9rem">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-4); margin-bottom:var(--space-5)">
+            <div style="display:flex; align-items:center; gap:var(--space-4)">
                 ${renderTechLogoHtml(tec, 'lg')}
                 <div>
                     <h2 class="panel-title">${escapeHtml(tec.nombre)}</h2>
-                    <div style="font-size:0.78rem; color:var(--text-muted)">${escapeHtml(tec.categoria)} · ${escapeHtml(tec.lenguaje)} • Ecosistema <code>${escapeHtml(tec.ecosistema)}</code></div>
+                    <div style="font-size:var(--text-xs); color:var(--text-muted)">${escapeHtml(tec.categoria)} · ${escapeHtml(tec.lenguaje)} • Ecosistema <code>${escapeHtml(tec.ecosistema)}</code></div>
                 </div>
             </div>
             <button type="button" id="btn-close-inspector" class="btn btn-ghost btn-sm" onclick="closeTechInspector()" aria-label="Cerrar ficha">${ICON_CLOSE}</button>
         </div>
 
         ${tec.descripcion && !tec.descripcion.startsWith('Tecnología de ')
-            ? `<p style="color:var(--text-secondary); font-size:.94rem; margin-bottom:1.15rem">${escapeHtml(tec.descripcion)}</p>` : ''}
+            ? `<p style="color:var(--text-secondary); font-size:var(--text-md); margin-bottom:var(--space-5)">${escapeHtml(tec.descripcion)}</p>` : ''}
 
-        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:0.65rem; margin-bottom:1.2rem">
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:var(--space-3); margin-bottom:var(--space-5)">
             <div class="weight-box">
-                <div style="font-size:0.7rem; color:var(--text-muted); ">Estrellas en GitHub</div>
-                <div class="mono" style="font-size:1.08rem; font-weight:800; margin-top:2px">${tec.estrellas_github > 0 ? '★ ' + tec.estrellas_github.toLocaleString('es-MX') : 'Sin dato'}</div>
+                <div style="font-size:var(--text-xs); color:var(--text-muted); ">Estrellas en GitHub</div>
+                <div class="mono" style="font-size:var(--text-lg); font-weight:800; margin-top:2px">${tec.estrellas_github > 0 ? '★ ' + tec.estrellas_github.toLocaleString('es-MX') : 'Sin dato'}</div>
             </div>
             <div class="weight-box">
-                <div style="font-size:0.7rem; color:var(--text-muted); ">Uso en Stack Overflow</div>
-                <div class="mono" style="font-size:1.08rem; font-weight:800; margin-top:2px">${tec.so_usada > 0 ? tec.so_usada.toLocaleString('es-MX') + ' usuarios' : 'Sin dato'}</div>
+                <div style="font-size:var(--text-xs); color:var(--text-muted); ">Uso en Stack Overflow</div>
+                <div class="mono" style="font-size:var(--text-lg); font-weight:800; margin-top:2px">${tec.so_usada > 0 ? tec.so_usada.toLocaleString('es-MX') + ' usuarios' : 'Sin dato'}</div>
             </div>
             <div class="weight-box">
-                <div style="font-size:0.7rem; color:var(--text-muted); ">Memoria base</div>
-                <div class="mono" style="font-size:0.95rem; font-weight:700; margin-top:2px">
+                <div style="font-size:var(--text-xs); color:var(--text-muted); ">Memoria base</div>
+                <div class="mono" style="font-size:var(--text-md); font-weight:700; margin-top:2px">
                     ${tec.ram_idle_mb > 0 ? `${tec.ram_idle_mb} MB RAM` : `${tec.heap_idle_kb} KB Heap`}
                 </div>
             </div>
             <div class="weight-box">
-                <div style="font-size:0.7rem; color:var(--text-muted); ">Último commit y CVE</div>
-                <div class="mono" style="font-size:0.86rem; font-weight:700; margin-top:2px">
+                <div style="font-size:var(--text-xs); color:var(--text-muted); ">Último commit y CVE</div>
+                <div class="mono" style="font-size:var(--text-sm); font-weight:700; margin-top:2px">
                     ${escapeHtml(tec.ultimo_commit)} • ${tec.vulnerabilidades_conocidas} ${tec.vulnerabilidades_conocidas === 1 ? 'CVE' : 'CVEs'}
                 </div>
             </div>
         </div>
 
-        <h3 style="font-size:0.94rem; margin-bottom:0.7rem">Puntuaciones</h3>
-        <div style="display:flex; flex-direction:column; gap:0.65rem; margin-bottom:1.25rem">
+        <h3 style="font-size:var(--text-md); margin-bottom:var(--space-3)">Puntuaciones</h3>
+        <div style="display:flex; flex-direction:column; gap:var(--space-3); margin-bottom:var(--space-5)">
             ${gauges.map(([lbl, val]) => `
                 <div class="mbar-item">
                     <div class="mbar-top">
@@ -298,14 +298,14 @@ function showTechInspectorData(tec) {
             `).join('')}
         </div>
 
-        <h3 style="font-size:0.94rem; margin-bottom:0.55rem">Cubre estos requisitos</h3>
-        <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1.25rem">${capsHtml}</div>
+        <h3 style="font-size:var(--text-md); margin-bottom:var(--space-2)">Cubre estos requisitos</h3>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-2); margin-bottom:var(--space-5)">${capsHtml}</div>
 
-        <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:1.25rem">
+        <div style="font-size:var(--text-xs); color:var(--text-muted); margin-bottom:var(--space-5)">
             Fuente de auditoría: <strong style="color:var(--text-secondary)">${escapeHtml(tec.fuente_datos)}</strong>
         </div>
 
-        <div style="display:flex; gap:0.6rem; flex-wrap:wrap">
+        <div style="display:flex; gap:var(--space-2); flex-wrap:wrap">
             <button type="button" class="btn btn-primary btn-sm" onclick="jumpToCompatSimulator(${tec.categoria_idx}, ${tec.id_gen})">
                 Comparar con otra
             </button>
@@ -434,17 +434,17 @@ function renderCommandResults(query) {
 
     if (!STATE.cmdkItems.length) {
         document.getElementById('cmdk-input').removeAttribute('aria-activedescendant');
-        box.innerHTML = `<div role="option" aria-disabled="true" style="padding:1.4rem; text-align:center; color:var(--text-muted); font-size:0.86rem">No se encontraron coincidencias para "${escapeHtml(query)}".</div>`;
+        box.innerHTML = `<div role="option" aria-disabled="true" style="padding:var(--space-6); text-align:center; color:var(--text-muted); font-size:var(--text-sm)">No se encontraron coincidencias para "${escapeHtml(query)}".</div>`;
         return;
     }
 
     box.innerHTML = STATE.cmdkItems.map((item, idx) => `
         <button type="button" role="option" tabindex="-1" id="cmdk-item-${idx}" class="cmdk-item ${idx === 0 ? 'focused' : ''}" aria-selected="${idx === 0}" data-cmdk-idx="${idx}">
-            <span style="display:flex; align-items:center; gap:0.65rem; min-width:0">
+            <span style="display:flex; align-items:center; gap:var(--space-3); min-width:0">
                 ${item.tec ? renderTechLogoHtml(item.tec, 'sm') : '<span class="kbd-shortcut">↵</span>'}
                 <span style="min-width:0">
                     <strong style="display:block">${escapeHtml(item.title)}</strong>
-                    ${item.sub ? `<span style="font-size:0.73rem; color:var(--text-muted)">${escapeHtml(item.sub)}</span>` : ''}
+                    ${item.sub ? `<span style="font-size:var(--text-xs); color:var(--text-muted)">${escapeHtml(item.sub)}</span>` : ''}
                 </span>
             </span>
             <span class="pill pill-muted mono">${escapeHtml(item.tag)}</span>

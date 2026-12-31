@@ -62,11 +62,11 @@
          ===================================================================== -->
     <div id="diagram-modal" class="modal-backdrop" onclick="if(event.target===this) closeDiagramModal()" role="dialog" aria-modal="true" aria-label="Diagrama original del problema">
         <div class="panel-card" style="max-width:780px; width:100%; max-height:86vh; overflow:auto">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.9rem">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-4)">
                 <h2 class="panel-title">Diagrama original del problema</h2>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="closeDiagramModal()">Cerrar (Esc)</button>
             </div>
-            <div style="background:#fff; border-radius:12px; padding:1rem; text-align:center">
+            <div style="background:#fff; border-radius:var(--radius-sm); padding:var(--space-4); text-align:center">
                 <img src="/diagram_problem.png" alt="Diagrama del árbol del problema de selección manual de stack" style="max-width:100%; height:auto">
             </div>
         </div>
