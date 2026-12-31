@@ -29,7 +29,8 @@
     --secondary:#005d85; --emerald:#006443; --danger:#a41822; --amber:#784900;
 }
 
-.mast {border-bottom:1px solid var(--border)}
+.mast {position:sticky;top:0;z-index:60;background:var(--bg-base);border-bottom:1px solid var(--border)}
+html {scroll-padding-top:6.5rem}
 .site-footer {
     border-top:1px solid var(--border);
     padding:1.25rem var(--gutter);
@@ -443,3 +444,12 @@ details[open]>summary::before {transform:rotate(45deg)}
 .compat-result-box p {flex:1 1 100%;color:var(--text-muted);font-size:.92rem}
 .compat-result-box:not(:has(.compat-pair)) p {flex:1 1 auto}
 .stage-foot {display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--border);color:var(--text-muted);font-size:.85rem}
+
+/* iOS amplía la página al enfocar campos de menos de 16 px */
+@media(pointer:coarse) {
+    input:is([type=text],[type=number]),select {font-size:1rem}
+    .toast-msg button,.config-summary dd button {min-height:44px}
+}
+.icon,.btn,.nav-btn,summary,.page-btn,.podium-btn {-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:600px) {.toast-msg {left:1rem;right:1rem;bottom:1rem;max-width:none;justify-content:space-between}}
+@media(max-height:480px) {.mast {position:static}}
