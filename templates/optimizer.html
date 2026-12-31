@@ -1,7 +1,7 @@
 <section id="view-optimizer" class="view-section" aria-labelledby="opt-heading">
     <div class="section-head">
         <div>
-            <h2 id="opt-heading">Optimiza tu stack</h2>
+            <h1 id="opt-heading" class="view-title">Optimiza tu stack</h1>
             <p>Elige un perfil de carga y marca las funciones que necesita tu aplicación.</p>
         </div>
 </div>
@@ -11,7 +11,7 @@
     {% for p in presets %}
     <article class="preset-card">
         <span class="preset-icon" data-domain-icon="{{ p.tipo_sistema }}"></span>
-        <h3>{{ p.nombre }}</h3>
+        <h2 class="panel-title">{{ p.nombre }}</h2>
         <p>{{ p.descripcion }} · {{ "{:,}".format(p.usuarios_concurrentes) }} usuarios · {{ p.generaciones }} generaciones</p>
         <div class="actions">
         {% for run, action in [('false','Aplicar'),('true','Ejecutar')] %}
@@ -26,7 +26,7 @@
         <div class="form-grid">
             <!-- Datos del proyecto -->
             <div class="panel-card">
-                <h3 style="margin-bottom: 1rem">1. Proyecto y escala</h3>
+                <h2 class="panel-title">1. Proyecto y escala</h2>
 
                 <div class="field-group">
                     <label class="field-label" for="nombre_proyecto">
@@ -70,7 +70,7 @@
 
             <!-- Columna 2: Requerimientos Técnicos -->
             <div class="panel-card">
-                <h3 style="margin-bottom: 1rem">2. Requisitos técnicos</h3>
+                <h2 class="panel-title">2. Requisitos técnicos</h2>
                 <div class="req-cards-grid">
                     <label class="req-toggle">
                         <input type="checkbox" id="req_alta_disponibilidad" name="alta_disponibilidad" value="1" checked>

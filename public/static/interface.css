@@ -47,7 +47,7 @@ body:has(#view-optimizer.active) .site-footer {
     background:var(--bg-elevated);
     border-radius:var(--radius-sm);
 }
-.history-notice h3 {font-size:1rem}
+.history-notice .panel-title {font-size:1rem}
 .history-notice p {margin-top:.35rem;color:var(--text-muted);font-size:var(--small)}
 .bar,.app-shell {max-width:1376px;margin:auto;padding-inline:var(--gutter)}
 .bar,.brand,.tools,.icon,nav,.actions {display:flex;align-items:center;gap:var(--gap)}
@@ -89,6 +89,15 @@ h1 em {font-style:normal;color:var(--primary)}
 .steps span {color:var(--primary);font:600 1rem var(--font-sans)}
 .steps h3 {margin:.8rem 0 .45rem}
 h2,.section-head h2 {font-size:var(--title);letter-spacing:-.04em}
+.view-title {margin:0;font-size:var(--title);font-weight:800;letter-spacing:-.04em;line-height:1.2}
+.panel-title {font-size:1.17rem;letter-spacing:-.02em;line-height:1.35;text-wrap:balance}
+.count-badge {
+    display:inline-grid;place-items:center;min-width:1.9rem;height:1.9rem;padding-inline:.5rem;
+    vertical-align:middle;border-radius:999px;background:var(--primary-soft);color:var(--primary);
+    font-size:.9rem;letter-spacing:0;font-variant-numeric:tabular-nums
+}
+.count-badge[hidden] {display:none}
+::selection {background:var(--primary);color:var(--ink)}
 details {margin-bottom:1rem;max-width:100%}
 summary {padding:.8rem 1rem;border-radius:var(--radius-sm);background:var(--bg-elevated);cursor:pointer;font-weight:600}
 summary:hover {color:var(--primary)}
@@ -171,7 +180,7 @@ button.tech-inline-cell:hover strong {text-decoration:underline}
 .blueprint-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr))}
 @media(max-width:600px) {
     .winner-banner,.layer-stage-box {padding:.8rem}
-    .view-section .pill {white-space:normal;max-width:100%;overflow-wrap:anywhere}
+    .view-section .pill:not(.mono) {white-space:normal;max-width:100%;overflow-wrap:anywhere;flex-shrink:1}
     .view-section .topo-stack-flow {grid-template-columns:minmax(0,1fr)}
     .view-section .topo-node-row {max-width:100%}
     .view-section .stage-window-bar>div {flex-wrap:wrap}

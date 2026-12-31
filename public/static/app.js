@@ -315,7 +315,7 @@ function updateLiveConfigSummary() {
     const el = document.getElementById('live-config-summary');
     if (!el) return;
     const dom = (document.getElementById('tipo_sistema')?.value || 'e-commerce').toUpperCase();
-    const usrs = (parseInt(document.getElementById('usuarios_concurrentes')?.value, 10) || 1000).toLocaleString();
+    const usrs = (parseInt(document.getElementById('usuarios_concurrentes')?.value, 10) || 1000).toLocaleString('es-MX');
     const genes = document.getElementById('incluir_opcionales')?.checked ? 16 : 12;
     const reqKeys = ['alta_disponibilidad', 'tiempo_real', 'soporte_offline', 'ssr', 'graphql', 'multitenant', 'typescript', 'autenticacion_oauth'];
     const activeReqs = reqKeys.filter(k => document.getElementById(`req_${k}`)?.checked).length;
@@ -421,7 +421,7 @@ function renderResults(res) {
 
     const activeReqs = Object.entries(cfg.requerimientos || {}).filter(([, v]) => v === 1).map(([k]) => formatReqName(k));
     document.getElementById('res-subtitle').textContent =
-        `Dominio: ${(cfg.tipo_sistema || '').toUpperCase()} • ${(cfg.usuarios_concurrentes || 0).toLocaleString()} usuarios concurrentes • ` +
+        `Dominio: ${(cfg.tipo_sistema || '').toUpperCase()} • ${(cfg.usuarios_concurrentes || 0).toLocaleString('es-MX')} usuarios concurrentes • ` +
         `${cfg.generaciones || 50} generaciones (Población ${cfg.poblacion || 100})` +
         (activeReqs.length ? ` • Requerimientos: ${activeReqs.join(', ')}` : '');
 
@@ -503,9 +503,9 @@ function renderPodiumSelection(res, idx) {
 
     document.getElementById('kpi-fitness').textContent = m.aptitud.toFixed(4);
     document.getElementById('kpi-rank-sub').textContent = `Selección actual: Top #${idx + 1}`;
-    document.getElementById('kpi-ram').textContent = `${Math.round(m.ram_servidor_mb).toLocaleString()} MB`;
-    document.getElementById('kpi-ram-sub').textContent = `Servidor + BD @ ${(cfg.usuarios_concurrentes || 0).toLocaleString()} usrs`;
-    document.getElementById('kpi-heap').textContent = `${Math.round(m.heap_cliente_kb).toLocaleString()} KB`;
+    document.getElementById('kpi-ram').textContent = `${Math.round(m.ram_servidor_mb).toLocaleString('es-MX')} MB`;
+    document.getElementById('kpi-ram-sub').textContent = `Servidor + BD @ ${(cfg.usuarios_concurrentes || 0).toLocaleString('es-MX')} usrs`;
+    document.getElementById('kpi-heap').textContent = `${Math.round(m.heap_cliente_kb).toLocaleString('es-MX')} KB`;
     document.getElementById('kpi-conflicts').textContent = m.conflictos_criticos === 0 ? '0 Conflictos' : `${m.conflictos_criticos} Alertas`;
     document.getElementById('kpi-conflicts').style.color = m.conflictos_criticos === 0 ? 'var(--emerald)' : 'var(--amber)';
 
@@ -608,7 +608,7 @@ function renderPerLibraryTable(res, idx) {
         }
         const rawStats = [];
         if (lib.estrellas_github > 0) rawStats.push(`★ ${(lib.estrellas_github / 1000).toFixed(1)}k`);
-        if (lib.so_usada > 0) rawStats.push(`SO: ${lib.so_usada.toLocaleString()}`);
+        if (lib.so_usada > 0) rawStats.push(`SO: ${lib.so_usada.toLocaleString('es-MX')}`);
 
         return `
             <tr>
@@ -688,7 +688,7 @@ function showTechInspectorData(tec) {
             <div style="display:flex; align-items:center; gap:0.9rem">
                 ${renderTechLogoHtml(tec, 'lg')}
                 <div>
-                    <h3 style="font-size:1.3rem; margin-top:0.25rem">${escapeHtml(tec.nombre)}</h3>
+                    <h2 class="panel-title">${escapeHtml(tec.nombre)}</h2>
                     <div style="font-size:0.78rem; color:var(--text-muted)">${escapeHtml(tec.categoria)} · ${escapeHtml(tec.lenguaje)} • Ecosistema <code>${escapeHtml(tec.ecosistema)}</code></div>
                 </div>
             </div>
@@ -702,11 +702,11 @@ function showTechInspectorData(tec) {
         <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:0.65rem; margin-bottom:1.2rem">
             <div class="weight-box">
                 <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase">GitHub Stars</div>
-                <div class="mono" style="font-size:1.08rem; font-weight:800; margin-top:2px">${tec.estrellas_github > 0 ? '★ ' + tec.estrellas_github.toLocaleString() : 'N/A (Core/Cloud)'}</div>
+                <div class="mono" style="font-size:1.08rem; font-weight:800; margin-top:2px">${tec.estrellas_github > 0 ? '★ ' + tec.estrellas_github.toLocaleString('es-MX') : 'N/A (Core/Cloud)'}</div>
             </div>
             <div class="weight-box">
                 <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase">Stack Overflow Devs</div>
-                <div class="mono" style="font-size:1.08rem; font-weight:800; margin-top:2px">${tec.so_usada > 0 ? tec.so_usada.toLocaleString() + ' usuarios' : 'Sub-librería esp.'}</div>
+                <div class="mono" style="font-size:1.08rem; font-weight:800; margin-top:2px">${tec.so_usada > 0 ? tec.so_usada.toLocaleString('es-MX') + ' usuarios' : 'Sub-librería esp.'}</div>
             </div>
             <div class="weight-box">
                 <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase">Footprint Memoria</div>
@@ -722,7 +722,7 @@ function showTechInspectorData(tec) {
             </div>
         </div>
 
-        <h4 style="font-size:0.84rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:0.7rem">Telemetría Normalizada del Dataset</h4>
+        <h3 style="font-size:0.84rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:0.7rem">Telemetría Normalizada del Dataset</h3>
         <div style="display:flex; flex-direction:column; gap:0.65rem; margin-bottom:1.25rem">
             ${gauges.map(([lbl, val]) => `
                 <div class="mbar-item">
@@ -737,7 +737,7 @@ function showTechInspectorData(tec) {
             `).join('')}
         </div>
 
-        <h4 style="font-size:0.84rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:0.55rem">Capacidades Arquitectónicas</h4>
+        <h3 style="font-size:0.84rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:0.55rem">Capacidades Arquitectónicas</h3>
         <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1.25rem">${capsHtml}</div>
 
         <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:1.25rem">
@@ -1341,9 +1341,9 @@ function renderCatalogTable() {
             <td>${formatScorePill(t.talento)}</td>
             <td>${formatScorePill(t.tendencia)}</td>
             <td class="mono" style="font-size:0.76rem; color:var(--text-secondary)">
-                ${t.estrellas_github > 0 ? `★ ${t.estrellas_github.toLocaleString()}` : ''}
+                ${t.estrellas_github > 0 ? `★ ${t.estrellas_github.toLocaleString('es-MX')}` : ''}
                 ${t.estrellas_github > 0 && t.so_usada > 0 ? ' • ' : ''}
-                ${t.so_usada > 0 ? `SO: ${t.so_usada.toLocaleString()}` : (t.estrellas_github === 0 ? '-' : '')}
+                ${t.so_usada > 0 ? `SO: ${t.so_usada.toLocaleString('es-MX')}` : (t.estrellas_github === 0 ? '-' : '')}
             </td>
             <td class="mono" style="font-size:0.76rem; color:var(--text-muted)">
                 ${t.ram_idle_mb > 0 ? `${t.ram_idle_mb} MB RAM` : `${t.heap_idle_kb} KB Heap`}
@@ -1410,7 +1410,10 @@ function updateResultLink() {
 function updateHistoryBadge() {
     updateResultLink();
     const badge = document.getElementById('history-count-badge');
-    if (badge) badge.textContent = STATE.history.length;
+    if (badge) {
+        badge.textContent = STATE.history.length;
+        badge.hidden = !STATE.history.length;
+    }
 }
 
 function renderHistoryView() {
@@ -1420,7 +1423,7 @@ function renderHistoryView() {
     if (STATE.history.length === 0) {
         container.innerHTML = `
             <div class="panel-card" style="grid-column: 1 / -1; text-align:center; padding:2.8rem">
-                <h3>Tu historial local está vacío</h3>
+                <h2 class="panel-title">Tu historial está vacío</h2>
                 <p style="color:var(--text-muted); margin: 0.55rem auto 1.35rem; max-width:520px">
                     Cada ejecución del Estudio Evolutivo guarda automáticamente el stack ganador, sus gráficas y configuración en <code>localStorage</code>.
                 </p>
@@ -1446,7 +1449,7 @@ function renderHistoryView() {
                     <div style="display:flex; align-items:center; gap:0.6rem; min-width:0">
                         <span class="preset-icon">${DOMAIN_SVGS[cfg.tipo_sistema] || DOMAIN_SVGS['saas']}</span>
                         <div style="min-width:0">
-                            <h3 style="font-size:1rem; overflow-wrap:anywhere">${escapeHtml(proj.nombre_proyecto)}</h3>
+                            <h2 class="panel-title" style="font-size:1rem">${escapeHtml(proj.nombre_proyecto)}</h2>
                             <span class="mono" style="font-size:0.72rem; color:var(--text-muted)">
                                 ${escapeHtml(proj.fecha || '')} • ${(cfg.tipo_sistema || '').toUpperCase()}
                             </span>
@@ -1465,7 +1468,7 @@ function renderHistoryView() {
                 </div>
 
                 <div class="mono" style="font-size:0.75rem; color:var(--text-muted)">
-                    Usrs: <strong style="color:var(--text-secondary)">${(cfg.usuarios_concurrentes || 0).toLocaleString()}</strong> •
+                    Usrs: <strong style="color:var(--text-secondary)">${(cfg.usuarios_concurrentes || 0).toLocaleString('es-MX')}</strong> •
                     RAM: <strong style="color:var(--text-secondary)">${Math.round(m.ram_servidor_mb)} MB</strong> •
                     Heap: <strong style="color:var(--text-secondary)">${Math.round(m.heap_cliente_kb)} KB</strong>
                 </div>
@@ -1600,8 +1603,8 @@ function renderComparisonPanel() {
                     </tr>
                     <tr>
                         <td><strong>Usuarios Concurrentes</strong></td>
-                        <td class="mono">${(pA.config?.usuarios_concurrentes || 0).toLocaleString()} usrs</td>
-                        <td class="mono">${(pB.config?.usuarios_concurrentes || 0).toLocaleString()} usrs</td>
+                        <td class="mono">${(pA.config?.usuarios_concurrentes || 0).toLocaleString('es-MX')} usrs</td>
+                        <td class="mono">${(pB.config?.usuarios_concurrentes || 0).toLocaleString('es-MX')} usrs</td>
                     </tr>
                     <tr>
                         <td><strong>Huella Física (RAM / Heap)</strong></td>
