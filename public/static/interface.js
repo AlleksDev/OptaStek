@@ -62,10 +62,34 @@ function setTheme(light) {
 try { setTheme(localStorage.getItem('optastek.theme') === 'light'); }
 catch { setTheme(false); }
 theme.onclick = () => {
-    setTheme(theme.getAttribute('aria-pressed') !== 'true');
-    try { localStorage.setItem('optastek.theme', document.documentElement.dataset.theme); }
+    const light = theme.getAttribute('aria-pressed') !== 'true';
+    const apply = () => {
+        setTheme(light);
+        if (STATE.currentView === 'results' && STATE.currentResult) renderCharts(STATE.currentResult);
+    };
+    if (document.startViewTransition) document.startViewTransition(apply);
+    else apply();
+    try { localStorage.setItem('optastek.theme', light ? 'light' : 'dark'); }
     catch { showToast('El tema solo se aplicará durante esta sesión.'); }
 };
+
+// Los menús flotantes se cierran al elegir una acción, al salir o con Escape.
+function closeMenus(except) {
+    document.querySelectorAll('details.menu[open]').forEach(item => { if (item !== except) item.open = false; });
+}
+for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, event => {
+        const inside = event.target.closest('details.menu');
+        const chosen = type === 'click' && event.target.closest('.menu-list button');
+        closeMenus(chosen ? null : inside);
+    });
+}
+document.addEventListener('keydown', event => {
+    const item = event.key === 'Escape' && document.querySelector('details.menu[open]');
+    if (!item) return;
+    item.open = false;
+    item.querySelector('summary').focus();
+});
 
 // Los diálogos se abren desde la paleta, las tablas o la metodología.
 document.addEventListener('keydown', event => {

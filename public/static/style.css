@@ -924,7 +924,6 @@ canvas.chart-canvas {
     border-radius: 8px;
     font-size: 0.76rem;
     z-index: 450;
-    display: none;
     box-shadow: var(--shadow-md);
 }
 
@@ -1121,33 +1120,22 @@ table.data-table tr:hover td {
     position: fixed;
     inset: 0;
     background: rgba(4, 6, 11, 0.65);
-    backdrop-filter: blur(4px);
     z-index: 250;
-    display: none;
-}
-
-.drawer-backdrop.open {
-    display: block;
 }
 
 .tech-inspector {
     position: fixed;
     top: 0;
     right: 0;
-    height: 100vh;
+    height: 100dvh;
     width: min(430px, 94vw);
     background: var(--bg-card);
     border-left: 1px solid var(--border-strong);
     z-index: 260;
     padding: 1.5rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
     box-shadow: var(--shadow-lg);
-    transform: translateX(102%);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.tech-inspector.open {
-    transform: translateX(0);
 }
 
 /* ==========================================================================
@@ -1157,16 +1145,11 @@ table.data-table tr:hover td {
     position: fixed;
     inset: 0;
     background: rgba(4, 6, 11, 0.76);
-    backdrop-filter: blur(6px);
     z-index: 320;
-    display: none;
+    display: flex;
     align-items: flex-start;
     justify-content: center;
     padding: 10vh 1rem 2rem;
-}
-
-.modal-backdrop.open {
-    display: flex;
 }
 
 .cmdk-dialog {
@@ -1226,18 +1209,13 @@ table.data-table tr:hover td {
 
 /* Loader & Toast */
 .loading-overlay {
-    display: none;
+    display: flex;
     position: fixed;
     inset: 0;
     z-index: 350;
     background: rgba(6, 8, 13, 0.84);
-    backdrop-filter: blur(8px);
     align-items: center;
     justify-content: center;
-}
-
-.loading-overlay.active {
-    display: flex;
 }
 
 .loader-card {
@@ -1278,14 +1256,21 @@ table.data-table tr:hover td {
     font-weight: 600;
     z-index: 500;
     box-shadow: var(--shadow-lg);
-    opacity: 0;
-    transform: translateY(10px);
-    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
 }
 
-.toast-msg.show {
-    opacity: 1;
-    transform: translateY(0);
+.toast-msg button {
+    min-height: 32px;
+    padding: 0 0.6rem;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
 }
 
 /* ==========================================================================

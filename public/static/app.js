@@ -66,6 +66,8 @@ const HERO_SHOWCASES = [
     },
 ];
 
+const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
 const WEIGHT_PROFILES = {
     balanced: { compatibilidad: 22, coincidencia_req: 18, mantenimiento: 14, talento: 14, memoria: 12, popularidad: 7, tendencia: 6, seguridad: 7 },
     low_ram: { compatibilidad: 20, coincidencia_req: 16, mantenimiento: 12, talento: 10, memoria: 28, popularidad: 4, tendencia: 5, seguridad: 5 },
@@ -692,7 +694,7 @@ function showTechInspectorData(tec) {
                     <div style="font-size:0.78rem; color:var(--text-muted)">${escapeHtml(tec.categoria)} · ${escapeHtml(tec.lenguaje)} • Ecosistema <code>${escapeHtml(tec.ecosistema)}</code></div>
                 </div>
             </div>
-            <button type="button" id="btn-close-inspector" class="btn btn-ghost btn-sm" onclick="closeTechInspector()" aria-label="Cerrar ficha">✕</button>
+            <button type="button" id="btn-close-inspector" class="btn btn-ghost btn-sm" onclick="closeTechInspector()" aria-label="Cerrar ficha">${ICON_CLOSE}</button>
         </div>
 
         <p style="font-size:0.88rem; color:var(--text-secondary); background:var(--bg-surface); border:1px solid var(--border); padding:0.9rem; border-radius:10px; margin-bottom:1.15rem">
@@ -880,12 +882,13 @@ function renderCommandResults(query) {
     if (!box) return;
 
     if (!STATE.cmdkItems.length) {
-        box.innerHTML = `<div style="padding:1.4rem; text-align:center; color:var(--text-muted); font-size:0.86rem">No se encontraron coincidencias para "${escapeHtml(query)}".</div>`;
+        document.getElementById('cmdk-input').removeAttribute('aria-activedescendant');
+        box.innerHTML = `<div role="option" aria-disabled="true" style="padding:1.4rem; text-align:center; color:var(--text-muted); font-size:0.86rem">No se encontraron coincidencias para "${escapeHtml(query)}".</div>`;
         return;
     }
 
     box.innerHTML = STATE.cmdkItems.map((item, idx) => `
-        <button type="button" class="cmdk-item ${idx === 0 ? 'focused' : ''}" data-cmdk-idx="${idx}">
+        <button type="button" role="option" tabindex="-1" id="cmdk-item-${idx}" class="cmdk-item ${idx === 0 ? 'focused' : ''}" aria-selected="${idx === 0}" data-cmdk-idx="${idx}">
             <span style="display:flex; align-items:center; gap:0.65rem; min-width:0">
                 ${item.tec ? renderTechLogoHtml(item.tec, 'sm') : '<span class="kbd-shortcut">↵</span>'}
                 <span style="min-width:0">
@@ -897,6 +900,8 @@ function renderCommandResults(query) {
         </button>
     `).join('');
 
+    document.getElementById('cmdk-input').setAttribute('aria-activedescendant', 'cmdk-item-0');
+    box.scrollTop = 0;
     box.querySelectorAll('.cmdk-item').forEach(btn => {
         btn.addEventListener('click', () => {
             const i = parseInt(btn.getAttribute('data-cmdk-idx'), 10);
@@ -909,7 +914,11 @@ function highlightCmdkItem() {
     document.querySelectorAll('#cmdk-results .cmdk-item').forEach((el, idx) => {
         const active = idx === STATE.cmdkFocusIdx;
         el.classList.toggle('focused', active);
-        if (active) el.scrollIntoView({ block: 'nearest' });
+        el.setAttribute('aria-selected', active);
+        if (active) {
+            document.getElementById('cmdk-input').setAttribute('aria-activedescendant', el.id);
+            el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
     });
 }
 
@@ -1085,18 +1094,18 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
             if (dist < bestDist) { bestDist = dist; closest = p; }
         });
         if (closest && bestDist < 28 && tooltip) {
-            tooltip.style.display = 'block';
-            tooltip.style.left = `${ev.clientX + 14}px`;
+            tooltip.classList.add('show');
+            tooltip.style.left = `${Math.min(ev.clientX + 14, innerWidth - 190)}px`;
             tooltip.style.top = `${ev.clientY - 30}px`;
             tooltip.innerHTML =
                 `<strong class="mono">Generación ${closest.d.generacion}</strong><br>` +
                 `Mejor: <span class="mono" style="color:var(--primary)">${closest.d.mejor_aptitud.toFixed(4)}</span><br>` +
                 `Promedio: <span class="mono" style="color:var(--secondary)">${closest.d.promedio.toFixed(4)}</span>`;
         } else if (tooltip) {
-            tooltip.style.display = 'none';
+            tooltip.classList.remove('show');
         }
     };
-    canvas.onmouseleave = () => { if (tooltip) tooltip.style.display = 'none'; };
+    canvas.onmouseleave = () => tooltip?.classList.remove('show');
 }
 
 function drawRadarCanvas(canvas, top3) {
@@ -1709,11 +1718,25 @@ function escapeHtml(str) {
 }
 
 let toastTimer = null;
-function showToast(msg) {
+function showToast(msg, action) {
     const el = document.getElementById('toast-msg');
     if (!el) return;
-    el.textContent = msg;
+    const text = document.createElement('span');
+    text.textContent = msg;
+    el.replaceChildren(text);
+    const hide = () => el.classList.remove('show');
+    if (action) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = action.label;
+        btn.onclick = () => { hide(); action.run(); };
+        el.append(btn);
+    }
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    const wait = action ? 7000 : 3600;
+    toastTimer = setTimeout(hide, wait);
+    // El aviso espera mientras se lee o se usa su botón.
+    el.onmouseenter = el.onfocusin = () => clearTimeout(toastTimer);
+    el.onmouseleave = el.onfocusout = () => { clearTimeout(toastTimer); toastTimer = setTimeout(hide, 2000); };
 }

@@ -7,8 +7,13 @@
         </div>
         <div class="results-actions">
             <button type="button" class="btn btn-secondary btn-sm" data-nav="optimizer">Ajustar Parámetros</button>
-            <details><summary>Exportar</summary><div class="actions"><button type="button" class="btn btn-ghost btn-sm" onclick="exportCurrentResultMarkdown()">Exportar .MD</button>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="exportCurrentResultJson()">Exportar .JSON</button></div></details>
+            <details class="menu">
+                <summary>Exportar</summary>
+                <div class="menu-list">
+                    <button type="button" onclick="exportCurrentResultMarkdown()">Informe en Markdown<small>Solo la propuesta seleccionada</small></button>
+                    <button type="button" onclick="exportCurrentResultJson()">Datos en JSON<small>Las tres propuestas con sus métricas</small></button>
+                </div>
+            </details>
             <button type="button" class="btn btn-primary btn-sm" data-nav="history">Comparar Escenarios</button>
         </div>
     </div>

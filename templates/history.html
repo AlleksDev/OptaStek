@@ -4,15 +4,15 @@
             <h1 id="hist-heading" class="view-title">Historial de proyectos <span id="history-count-badge" class="count-badge" hidden></span></h1>
             <p>Abre, edita o compara tus proyectos.</p>
         </div>
-        <details>
+        <details class="menu">
             <summary>Gestionar historial</summary>
-            <div class="actions">
-                <button class="btn btn-secondary btn-sm" onclick="exportHistoryJson()">Exportar JSON</button>
-                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('backup').click()">Importar JSON</button>
-                <input hidden id="backup" type="file" accept=".json" onchange="importHistoryJson(event)">
-                <button class="btn btn-danger btn-sm" onclick="clearAllHistory()">Vaciar historial</button>
+            <div class="menu-list">
+                <button type="button" onclick="exportHistoryJson()">Exportar JSON<small>Guarda una copia de tus proyectos</small></button>
+                <button type="button" onclick="document.getElementById('backup').click()">Importar JSON<small>Recupera una copia anterior</small></button>
+                <button type="button" class="is-danger" onclick="clearAllHistory()">Vaciar historial</button>
             </div>
         </details>
+        <input hidden id="backup" type="file" accept=".json" onchange="importHistoryJson(event)">
     </div>
     <aside class="history-notice" aria-labelledby="history-storage-title">
         <h2 id="history-storage-title" class="panel-title">El historial se guarda solo en este navegador</h2>

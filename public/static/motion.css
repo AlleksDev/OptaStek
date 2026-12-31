@@ -25,7 +25,77 @@
 @keyframes fade {from {opacity:0}}
 @keyframes rise {from {opacity:0;transform:translateY(10px)}}
 
+/* Diálogos: visibility cambia al final de la salida y los saca del orden de tabulación. */
+.modal-backdrop,.drawer-backdrop,.loading-overlay {
+    opacity:0;visibility:hidden;
+    transition:opacity 180ms var(--ease-out),visibility 0s 180ms;
+}
+.modal-backdrop.open,.drawer-backdrop.open,.loading-overlay.active {
+    opacity:1;visibility:visible;
+    transition:opacity 220ms var(--ease-out),visibility 0s;
+}
+.modal-backdrop>div,.loader-card {transform:scale(.97);transition:transform 220ms var(--ease-out)}
+.modal-backdrop.open>div,.loading-overlay.active .loader-card {transform:none}
+/* Ctrl K se usa muchas veces: aparece casi al instante y sin desplazamiento. */
+#cmdk-modal,#cmdk-modal.open {transition-duration:100ms,0s}
+#cmdk-modal>div {transform:none}
+
+.tech-inspector {
+    transform:translateX(102%);visibility:hidden;
+    transition:transform 240ms var(--ease-drawer),visibility 0s 240ms;
+}
+.tech-inspector.open {
+    transform:none;visibility:visible;
+    transition:transform 340ms var(--ease-drawer),visibility 0s;
+}
+
+.toast-msg {
+    opacity:0;visibility:hidden;transform:translateY(12px);
+    transition:opacity var(--t-pop) ease,transform var(--t-pop) var(--ease-out),visibility 0s var(--t-pop);
+}
+.toast-msg.show {
+    opacity:1;visibility:visible;transform:none;
+    transition:opacity 260ms ease,transform 260ms var(--ease-out),visibility 0s;
+}
+.chart-tooltip {opacity:0;visibility:hidden;transition:opacity 120ms ease,visibility 0s 120ms}
+.chart-tooltip.show {opacity:1;visibility:visible;transition:opacity 120ms ease,visibility 0s}
+
+/* Desplegables. Sin ::details-content el navegador los abre de golpe, como siempre. */
+summary::before {transition:transform var(--t-pop) var(--ease-out)}
+details:not(.menu)::details-content {
+    height:0;opacity:0;overflow:clip;overflow-clip-margin:6px;
+    transition:height var(--t-panel) var(--ease-out),opacity var(--t-pop) ease,content-visibility var(--t-panel) allow-discrete;
+}
+details:not(.menu)[open]::details-content {height:auto;opacity:1}
+.menu>.menu-list {transform-origin:top right;animation:pop 180ms var(--ease-out)}
+@keyframes pop {from {opacity:0;transform:scale(.96) translateY(-4px)}}
+
+/* Listas de los selectores y navegación móvil */
+.choices:not([hidden]) {transform-origin:top;animation:pop 160ms var(--ease-out)}
+.choices.above:not([hidden]) {transform-origin:bottom}
+.choice::after {transition:transform var(--t-pop) var(--ease-out)}
+@media(max-width:1000px) {
+    #navigation {
+        transform-origin:top right;
+        transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out),visibility 0s;
+    }
+    #menu[aria-expanded=false]+#navigation {
+        opacity:0;visibility:hidden;transform:scale(.97) translateY(-6px);
+        transition:opacity 150ms var(--ease-out),transform 150ms var(--ease-out),visibility 0s 150ms;
+    }
+}
+
+/* Cambio de tema */
+::view-transition-old(root),::view-transition-new(root) {animation-duration:220ms}
+
 @media (prefers-reduced-motion:reduce) {
+    ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {animation:none!important}
+    .modal-backdrop>div,.loader-card,.tech-inspector,.toast-msg {transform:none}
+    .tech-inspector {opacity:0;transition:opacity 180ms ease,visibility 0s 180ms}
+    .tech-inspector.open {opacity:1;transition:opacity 180ms ease,visibility 0s}
+    .menu>.menu-list,.choices:not([hidden]) {animation-name:fade}
+    #menu[aria-expanded=false]+#navigation {transform:none}
+    details:not(.menu)::details-content {transition-property:opacity,content-visibility;transition-duration:var(--t-pop)}
     html {scroll-behavior:auto}
     *,*::before,*::after {animation-name:none}
     .view-section.active {animation-name:fade}
