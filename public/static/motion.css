@@ -70,6 +70,13 @@ details:not(.menu)[open]::details-content {height:auto;opacity:1}
 .menu>.menu-list {transform-origin:top right;animation:pop 180ms var(--ease-out)}
 @keyframes pop {from {opacity:0;transform:scale(.96) translateY(-4px)}}
 
+/* Portada: única entrada escalonada de la app. */
+.intro h1,.intro p,.intro .actions,.intro .layers,.facts {animation:rise 560ms var(--ease-out) backwards}
+.intro p {animation-delay:60ms}
+.intro .actions {animation-delay:120ms}
+.intro .layers {animation-delay:100ms}
+.facts {animation-delay:200ms}
+
 /* Pasos del asistente: entran desde el lado hacia el que se avanza. */
 .wizard-step {animation:step-next 260ms var(--ease-out)}
 [data-dir=back] .wizard-step {animation-name:step-back}
@@ -128,6 +135,7 @@ details:not(.menu)[open]::details-content {height:auto;opacity:1}
     .tech-inspector.open {opacity:1;transition:opacity 180ms ease,visibility 0s}
     .menu>.menu-list,.choices:not([hidden]) {animation-name:fade}
     #menu[aria-expanded=false]+#navigation {transform:none}
+    .intro h1,.intro p,.intro .actions,.intro .layers,.facts {animation:fade 240ms ease}
     .wizard-step,.wizard-step:is([data-dir=back] *),.suggestion>*,.form-alert {animation-name:fade!important}
     .is-staggered :is(.catalog-table tbody tr,.tech-card),.compat-result-box>* {animation:fade 180ms ease}
     .tech-card:active,.page-btn:active {transform:none}

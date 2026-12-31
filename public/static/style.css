@@ -17,8 +17,7 @@ body {
     min-height: 100dvh;
 }
 
-.mono, code, .stat-num, .kpi-val {
-    font-family: var(--font-sans);
+.mono, .kpi-val {
     font-variant-numeric: tabular-nums;
 }
 
@@ -335,7 +334,6 @@ button, input, select, textarea {
     box-shadow: var(--glass-edge);
 }
 
-
 .card-icon-pill {
     display: inline-flex;
     align-items: center;
@@ -402,7 +400,6 @@ button, input, select, textarea {
     padding: 0.7rem 0.95rem;
     font-size: 0.83rem;
 }
-
 
 .cause-branches {
     display: grid;
@@ -474,12 +471,6 @@ button, input, select, textarea {
     transform: translateY(-2px);
 }
 
-.preset-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
 .preset-icon {
     width: 34px;
     height: 34px;
@@ -491,38 +482,14 @@ button, input, select, textarea {
     justify-content: center;
 }
 
-.preset-card h4 {
-    font-size: 0.96rem;
-    font-weight: 700;
-    color: var(--text-main);
-}
-
 .preset-card p {
     font-size: 0.8rem;
     color: var(--text-muted);
 }
 
-.preset-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: var(--font-sans);
-    font-size: 0.73rem;
-    color: var(--secondary);
-    font-weight: 600;
-    padding-top: 0.55rem;
-    border-top: 1px solid var(--border);
-}
-
 /* ==========================================================================
    OPTIMIZADOR: SELECTOR VISUAL DE DOMINIOS Y CONTROLES TÁCTILES
    ========================================================================== */
-.form-grid {
-    display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    gap: 1.35rem;
-    margin-bottom: 1.35rem;
-}
 
 .field-group {
     margin-bottom: 1.15rem;
@@ -540,12 +507,6 @@ button, input, select, textarea {
     font-weight: 600;
     color: var(--text-secondary);
     margin-bottom: 0.45rem;
-}
-
-.field-hint {
-    font-size: 0.74rem;
-    color: var(--text-muted);
-    font-weight: 400;
 }
 
 input[type="text"],
@@ -629,18 +590,6 @@ input[type="range"] {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.9rem;
-}
-
-.weights-drawer {
-    margin-top: 1.2rem;
-    padding-top: 1.2rem;
-    border-top: 1px solid var(--border);
-}
-
-.weight-profiles {
-    display: flex;
-    gap: 0.45rem;
-    flex-wrap: wrap;
 }
 
 .weights-grid {
@@ -804,8 +753,10 @@ table.data-table th {
     white-space: nowrap;
 }
 
-table.data-table tr:hover td {
-    background: rgba(255, 255, 255, 0.025);
+@media (hover: hover) and (pointer: fine) {
+    table.data-table tr:hover :is(td, th) {
+        background: color-mix(in srgb, var(--text-main) 3%, transparent);
+    }
 }
 
 .tech-inline-cell {
@@ -837,12 +788,6 @@ table.data-table tr:hover td {
 .pill-amber { background: var(--amber-soft); color: var(--amber); }
 .pill-danger { background: var(--danger-soft); color: var(--danger); }
 .pill-muted { background: rgba(148, 163, 184, 0.13); color: var(--text-muted); }
-
-.tabs-bar {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-}
 
 .tab-btn {
     background: var(--bg-surface);
@@ -1123,7 +1068,6 @@ table.data-table tr:hover td {
    RESPONSIVE DESIGN & REDUCED MOTION
    ========================================================================== */
 @media (max-width: 1080px) {
-    .form-grid,
     .charts-grid,
     .grid-3-sym,
     .grid-2 {
@@ -1150,11 +1094,6 @@ table.data-table tr:hover td {
 }
 
 @media (max-width: 600px) {
-    .hide-xs,
-    .bc-root,
-    .bc-sep {
-        display: none;
-    }
     .hero-topology-stage {
         padding: 0.9rem;
     }

@@ -333,9 +333,12 @@ body:has(#view-optimizer.active) .toast-msg {bottom:calc(var(--bar-height,6rem) 
     .config-summary {position:static}
     .config-summary dl>div {display:grid;grid-template-columns:minmax(6.5rem,.6fr) 1fr;gap:.75rem;align-items:baseline}
 }
+@media(max-width:900px) {
+    .stepper small {display:none}
+    .stepper li:not(:last-child)::before,.stepper li:not(:last-child)::after {left:9.75rem}
+}
 @media(max-width:700px) {
     .stepper button {flex-direction:column;gap:.4rem;width:100%;padding:0;border-radius:var(--radius-sm);text-align:center}
-    .stepper small {display:none}
     .stepper strong {font-size:.85rem}
     .stepper li:not(:last-child)::before,.stepper li:not(:last-child)::after {left:calc(50% + 30px);right:calc(-50% + 30px)}
 }
