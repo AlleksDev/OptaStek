@@ -254,7 +254,6 @@ button, input, select, textarea {
 
 .topo-node-row:hover {
     border-color: var(--wire);
-    transform: translateX(3px);
     background: var(--bg-card-hover);
 }
 
@@ -507,7 +506,7 @@ select {
     color: var(--text-main);
     font-size: var(--text-md);
     font-family: inherit;
-    transition: border-color 0.18s, box-shadow 0.18s;
+    transition: border-color 150ms ease;
 }
 
 input[type="text"]:focus,

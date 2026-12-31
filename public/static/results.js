@@ -18,7 +18,7 @@ function swapText(id, text) {
     if (el.textContent === text) return;
     const first = !el.textContent;
     el.textContent = text;
-    if (!first && !reducedMotion.matches) el.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 240, easing: 'ease' });
+    if (!first && !reducedMotion.matches) el.animate([{ opacity: .15 }, { opacity: 1 }], { duration: 180, easing: 'ease' });
 }
 
 function techButton(tech, id, content) {
@@ -60,9 +60,11 @@ $id('only-diff').addEventListener('change', event => {
     $id('comparative-tbody').classList.toggle('only-diff', event.target.checked);
 });
 
+$id('winner-blueprint').addEventListener('animationend', event => event.currentTarget.classList.remove('is-swapping'));
+
 $id('podium').addEventListener('click', event => {
     const btn = event.target.closest('[data-podium-idx]');
-    if (btn) selectProposal(Number(btn.dataset.podiumIdx));
+    if (btn) selectProposal(Number(btn.dataset.podiumIdx), true);
 });
 
 /* ---------- Render ---------- */
@@ -99,7 +101,7 @@ function renderResults(res) {
     selectResultTab('stack');
 }
 
-function selectProposal(idx) {
+function selectProposal(idx, swapping = false) {
     const res = STATE.currentResult;
     const entry = res?.top_3[idx] || res?.top_3[0];
     if (!entry) return;
@@ -114,6 +116,8 @@ function selectProposal(idx) {
     $id('kpi-conflicts').style.color = m.conflictos_criticos ? 'var(--amber)' : 'var(--emerald)';
     $id('kpi-conflicts-sub').textContent = m.conflictos_criticos ? 'Pares que cuesta integrar' : 'Todas las piezas encajan';
 
+    // Al cambiar de propuesta se funden las capas. En la primera carga ya se funde la vista.
+    $id('winner-blueprint').classList.toggle('is-swapping', swapping);
     renderBlueprint(entry);
     renderMetricBars(m);
     renderPerLibraryTable(entry);

@@ -47,6 +47,8 @@ function bindCatalog() {
     const list = document.getElementById('catalog-list');
     if (list.dataset.bound) return;
     list.dataset.bound = '1';
+    // Sin esto, la entrada se repetiría cada vez que se vuelve a la vista.
+    list.addEventListener('animationend', () => list.classList.remove('is-paging'));
     document.getElementById('cat-search').addEventListener('input', () => filterCatalog());
     document.getElementById('cat-group-filter').addEventListener('change', () => filterCatalog());
     document.getElementById('cat-sort').addEventListener('change', () => filterCatalog());
@@ -103,7 +105,7 @@ function goToCatalogPage(page, key) {
     window.scrollTo({ top: status.getBoundingClientRect().top + scrollY - header });
 }
 
-function renderCatalogPage(staggered = false) {
+function renderCatalogPage(paging = false) {
     const list = document.getElementById('catalog-list');
     const status = document.getElementById('cat-count-label');
     const size = catalog.size = pageSize();
@@ -113,7 +115,7 @@ function renderCatalogPage(staggered = false) {
     const start = (catalog.page - 1) * size;
     const items = catalog.items.slice(start, start + size);
 
-    list.classList.toggle('is-staggered', staggered);
+    list.classList.toggle('is-paging', paging);
     renderPagination(pages);
 
     if (!total) {
@@ -160,8 +162,8 @@ function catalogTable(items) {
                 <th scope="col">Evidencia</th><th scope="col">Memoria base</th>
             </tr></thead>
             <tbody>
-                ${items.map((t, i) => `
-                <tr data-tec="${t.categoria_idx}:${t.id_gen}" style="--i:${i}">
+                ${items.map(t => `
+                <tr data-tec="${t.categoria_idx}:${t.id_gen}">
                     <td>
                         <button type="button" class="tech-inline-cell" aria-haspopup="dialog">
                             ${renderTechLogoHtml(t, 'sm')}
@@ -180,8 +182,8 @@ function catalogTable(items) {
 function catalogCards(items) {
     return `
         <ul class="tech-cards">
-            ${items.map((t, i) => `
-            <li class="tech-card" data-tec="${t.categoria_idx}:${t.id_gen}" style="--i:${i}">
+            ${items.map(t => `
+            <li class="tech-card" data-tec="${t.categoria_idx}:${t.id_gen}">
                 <div class="tech-card-head">
                     ${renderTechLogoHtml(t)}
                     <div>
