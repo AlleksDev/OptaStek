@@ -93,6 +93,13 @@ details:not(.menu)[open]::details-content {height:auto;opacity:1}
 .compat-result-box[aria-busy=true] {opacity:.55}
 .compat-result-box>*,.topo-stack-flow>* {animation:fade 260ms var(--ease-out)}
 
+/* Resultados */
+.result-panel:not([hidden]) {animation:fade 220ms var(--ease-out)}
+.layer-group,#per-lib-tbody tr {animation:fade 240ms var(--ease-out)}
+.mbar-fill {transition:transform 420ms var(--ease-in-out)}
+#canvas-evolution {animation:draw 620ms var(--ease-in-out)}
+@keyframes draw {from {clip-path:inset(0 100% 0 0)}}
+
 /* Listas de los selectores y navegación móvil */
 .choices:not([hidden]) {transform-origin:top;animation:pop 160ms var(--ease-out)}
 .choices.above:not([hidden]) {transform-origin:bottom}
@@ -121,6 +128,7 @@ details:not(.menu)[open]::details-content {height:auto;opacity:1}
     .wizard-step,.wizard-step:is([data-dir=back] *),.suggestion>*,.form-alert {animation-name:fade!important}
     .is-staggered :is(.catalog-table tbody tr,.tech-card),.compat-result-box>* {animation:fade 180ms ease}
     .tech-card:active,.page-btn:active {transform:none}
+    .mbar-fill {transition:none}
     .dna-spinner,.skeleton {animation:pulse 1.4s ease-in-out infinite alternate}
     details:not(.menu)::details-content {transition-property:opacity,content-visibility;transition-duration:var(--t-pop)}
     html {scroll-behavior:auto}

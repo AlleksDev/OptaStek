@@ -65,7 +65,7 @@ theme.onclick = () => {
     const light = theme.getAttribute('aria-pressed') !== 'true';
     const apply = () => {
         setTheme(light);
-        if (STATE.currentView === 'results' && STATE.currentResult) renderCharts(STATE.currentResult);
+        renderCharts(STATE.currentResult);
     };
     if (document.startViewTransition) document.startViewTransition(apply);
     else apply();

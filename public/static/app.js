@@ -79,7 +79,6 @@ const STATE = {
     currentView: 'landing',
     currentResult: null,
     selectedPodiumIdx: 0,
-    selectedLibTab: 0,
     heroShowcaseIdx: 0,
     catalogData: null,
     history: [],
@@ -100,11 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const ready = initHistory();
     initNavigation(ready);
 
-    window.addEventListener('resize', () => {
-        if (STATE.currentView === 'results' && STATE.currentResult) {
-            renderCharts(STATE.currentResult);
-        }
-    });
+    window.addEventListener('resize', () => renderCharts(STATE.currentResult));
 });
 
 /* ---------------- UTILIDADES VISUALES Y LOGOTIPOS ---------------- */
@@ -210,252 +205,10 @@ async function switchView(viewName) {
 
     showRoute(viewName);
 
-    if (viewName === 'results' && STATE.currentResult) {
-        requestAnimationFrame(() => renderCharts(STATE.currentResult));
-    }
+    if (viewName === 'results') renderCharts(STATE.currentResult);
     if (viewName === 'history') {
         renderHistoryView();
     }
-}
-
-/* ---------------- DASHBOARD DE RESULTADOS Y PODIO TOPOLÓGICO ---------------- */
-function renderResults(res) {
-    if (!res || !res.top_3 || !res.top_3.length) return;
-    updateResultLink();
-    const cfg = res.config || {};
-
-    document.getElementById('res-title').textContent = res.nombre_proyecto || 'Resultados de Optimización';
-    const datePill = document.getElementById('res-date-pill');
-    if (datePill) datePill.textContent = res.fecha || '';
-
-    const activeReqs = Object.entries(cfg.requerimientos || {}).filter(([, v]) => v === 1).map(([k]) => formatReqName(k));
-    document.getElementById('res-subtitle').textContent =
-        `Dominio: ${(cfg.tipo_sistema || '').toUpperCase()} • ${(cfg.usuarios_concurrentes || 0).toLocaleString('es-MX')} usuarios concurrentes • ` +
-        `${cfg.generaciones || 50} generaciones (Población ${cfg.poblacion || 100})` +
-        (activeReqs.length ? ` • Requerimientos: ${activeReqs.join(', ')}` : '');
-
-    document.getElementById('kpi-conv').textContent = `Gen ${res.gen_convergencia || cfg.generaciones}`;
-    document.getElementById('kpi-time').textContent = `Motor AG: ${res.tiempo_ejecucion_ms} ms`;
-
-    // Renderizar arquitectura activa del podio (#1 por defecto)
-    renderPodiumSelection(res, STATE.selectedPodiumIdx);
-    renderChartTables(res);
-
-    // Tabla Comparativa Top 3 con Logos Oficiales
-    const t1 = res.top_3[0];
-    const t2 = res.top_3[1];
-    const t3 = res.top_3[2];
-    document.getElementById('th-top1').innerHTML = `#1 Oro <span class="pill pill-emerald mono">${t1.metrics.aptitud.toFixed(4)}</span>`;
-    document.getElementById('th-top2').innerHTML = t2 ? `#2 Plata <span class="pill pill-cyan mono">${t2.metrics.aptitud.toFixed(4)}</span>` : '#2 Plata';
-    document.getElementById('th-top3').innerHTML = t3 ? `#3 Bronce <span class="pill pill-coral mono">${t3.metrics.aptitud.toFixed(4)}</span>` : '#3 Bronce';
-
-    const renderCompCell = (nombre, icono, color, catIdx, idGen, highlightColor) => {
-        if (!nombre || nombre === '-') return '-';
-        if (nombre.startsWith('No requerida')) {
-            return `<span style="color:var(--text-muted); font-size:0.8rem"><em>Omitida (Parsimonia)</em></span>`;
-        }
-        return `
-            <button type="button" class="tech-inline-cell" onclick="openTechInspector(${catIdx}, ${idGen})" title="Inspeccionar ${escapeHtml(nombre)}">
-                ${renderTechLogoHtml({ nombre, icono_url: icono, color_marca: color }, 'sm')}
-                <strong style="color:${highlightColor}">${escapeHtml(nombre)}</strong>
-            </button>
-        `;
-    };
-
-    let compRows = (res.tabla_comparativa || []).map(row => `
-        <tr>
-            <td>
-                <strong>${escapeHtml(row.categoria)}</strong>
-                <div style="font-size:0.71rem; color:var(--text-muted)">${escapeHtml(row.grupo)}</div>
-            </td>
-            <td>${renderCompCell(row.lugar_1, row.icono_1, row.color_1, row.categoria_idx, row.id_1, 'var(--emerald)')}</td>
-            <td>${renderCompCell(row.lugar_2, row.icono_2, row.color_2, row.categoria_idx, row.id_2, row.lugar_2 !== row.lugar_1 ? 'var(--secondary)' : 'var(--text-secondary)')}</td>
-            <td>${renderCompCell(row.lugar_3, row.icono_3, row.color_3, row.categoria_idx, row.id_3, row.lugar_3 !== row.lugar_1 ? 'var(--primary)' : 'var(--text-secondary)')}</td>
-        </tr>
-    `).join('');
-
-    compRows += `
-        <tr style="background: rgba(255,255,255,0.025)">
-            <td><strong>Huella Física Estimada (RAM / Heap)</strong></td>
-            <td><span class="pill pill-emerald mono">${Math.round(t1.metrics.ram_servidor_mb)} MB / ${Math.round(t1.metrics.heap_cliente_kb)} KB</span></td>
-            <td>${t2 ? `<span class="pill pill-cyan mono">${Math.round(t2.metrics.ram_servidor_mb)} MB / ${Math.round(t2.metrics.heap_cliente_kb)} KB</span>` : '-'}</td>
-            <td>${t3 ? `<span class="pill pill-coral mono">${Math.round(t3.metrics.ram_servidor_mb)} MB / ${Math.round(t3.metrics.heap_cliente_kb)} KB</span>` : '-'}</td>
-        </tr>
-    `;
-    document.getElementById('comparative-tbody').innerHTML = compRows;
-
-    selectLibReportTab(STATE.selectedLibTab);
-    renderCharts(res);
-}
-
-function selectPodiumBlueprint(idx) {
-    if (!STATE.currentResult || !STATE.currentResult.top_3[idx]) return;
-    STATE.selectedPodiumIdx = idx;
-    renderPodiumSelection(STATE.currentResult, idx);
-    selectLibReportTab(idx);
-}
-
-function renderPodiumSelection(res, idx) {
-    const entry = res.top_3[idx] || res.top_3[0];
-    const m = entry.metrics;
-    const cfg = res.config || {};
-
-    document.querySelectorAll('.podium-btn[data-podium-idx]').forEach(btn => {
-        const active = parseInt(btn.getAttribute('data-podium-idx'), 10) === idx;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-
-    const rankNames = ['Arquitectura recomendada', 'Segunda propuesta', 'Tercera propuesta'];
-    const badgeEl = document.getElementById('blueprint-rank-badge');
-    if (badgeEl) badgeEl.textContent = rankNames[idx] || rankNames[0];
-
-    document.getElementById('kpi-fitness').textContent = m.aptitud.toFixed(4);
-    document.getElementById('kpi-rank-sub').textContent = `Selección actual: Top #${idx + 1}`;
-    document.getElementById('kpi-ram').textContent = `${Math.round(m.ram_servidor_mb).toLocaleString('es-MX')} MB`;
-    document.getElementById('kpi-ram-sub').textContent = `Servidor + BD @ ${(cfg.usuarios_concurrentes || 0).toLocaleString('es-MX')} usrs`;
-    document.getElementById('kpi-heap').textContent = `${Math.round(m.heap_cliente_kb).toLocaleString('es-MX')} KB`;
-    document.getElementById('kpi-conflicts').textContent = m.conflictos_criticos === 0 ? '0 Conflictos' : `${m.conflictos_criticos} Alertas`;
-    document.getElementById('kpi-conflicts').style.color = m.conflictos_criticos === 0 ? 'var(--emerald)' : 'var(--amber)';
-
-    // Topología por Capas Conectadas con Logos Oficiales
-    const grupos = [
-        { key: 'Frontend', title: 'Capa 01 • Presentación & Cliente Frontend', badge: 'Browser Heap' },
-        { key: 'Backend', title: 'Capa 02 • Servicios, Lógica & Seguridad Backend', badge: 'Runtime Server' },
-        { key: 'Infraestructura', title: 'Capa 03 • Persistencia de Datos & Despliegue Cloud', badge: 'Data + Cloud' },
-        { key: 'Módulos Opcionales', title: 'Capa 04 • Módulos Especializados Activos', badge: 'Parsimonia Verificada' },
-    ];
-
-    let bpHtml = '';
-    grupos.forEach((gObj, gIdx) => {
-        const items = entry.librerias.filter(l => l.grupo === gObj.key && l.activa);
-        if (!items.length) return;
-        bpHtml += `
-            <div class="layer-stage-box">
-                <div class="layer-group-title">
-                    <span>${gObj.title}</span>
-                    <span class="pill pill-muted mono">${items.length} componentes • ${gObj.badge}</span>
-                </div>
-                <div class="blueprint-grid">
-                    ${items.map(item => `
-                        <button type="button" class="bp-node" style="--brand: ${escapeHtml(item.color_marca || '#38bdf8')}" onclick="openTechInspectorByName('${escapeHtml(item.nombre).replace(/'/g, "\\'")}', ${item.categoria_idx})">
-                            <div class="bp-node-head">
-                                ${renderTechLogoHtml(item)}
-                                <div class="bp-node-titles">
-                                    <div class="bp-cat">${escapeHtml(item.categoria)}</div>
-                                    <div class="bp-name">${escapeHtml(item.nombre)}</div>
-                                </div>
-                            </div>
-                            <div class="bp-tags">
-                                <span class="pill pill-muted">${escapeHtml(item.lenguaje)}</span>
-                                <span class="pill ${item.compatibilidad >= 0.88 ? 'pill-emerald' : 'pill-amber'} mono">
-                                    Compat ${(item.compatibilidad * 100).toFixed(0)}%
-                                </span>
-                            </div>
-                        </button>
-                    `).join('')}
-                </div>
-            </div>
-            ${gIdx < grupos.length - 1 ? '<div class="topo-connector"><span>⇣ Bus de Interoperabilidad Verificado ⇣</span></div>' : ''}
-        `;
-    });
-    document.getElementById('winner-blueprint').innerHTML = bpHtml;
-
-    // 8 Barras de Métricas
-    const metricDefs = [
-        ['Compatibilidad', m.compatibilidad],
-        ['Match Requerimientos', m.coincidencia_req],
-        ['Mantenimiento Activo', m.mantenimiento],
-        ['Oferta de Talento', m.talento],
-        ['Eficiencia Memoria', m.memoria],
-        ['Popularidad', m.popularidad],
-        ['Tendencia Futura', m.tendencia],
-        ['Índice Seguridad', m.seguridad],
-    ];
-    document.getElementById('winner-metric-bars').innerHTML = metricDefs.map(([label, val]) => `
-        <div class="mbar-item">
-            <div class="mbar-top">
-                <span>${label}</span>
-                <span class="mono" style="color: var(--primary)">${(val * 100).toFixed(1)}%</span>
-            </div>
-            <div class="mbar-track">
-                <div class="mbar-fill" style="width: ${Math.round(val * 100)}%"></div>
-            </div>
-        </div>
-    `).join('');
-
-    const dc = (entry.artefactos && entry.artefactos.docker_compose) || '# Sin manifiesto disponible';
-    document.getElementById('docker-compose-code').textContent = dc;
-}
-
-function selectLibReportTab(idx) {
-    STATE.selectedLibTab = idx;
-    document.querySelectorAll('[data-lib-tab]').forEach(btn => {
-        const active = Number(btn.dataset.libTab) === idx;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-pressed', active);
-    });
-    if (STATE.currentResult) {
-        renderPerLibraryTable(STATE.currentResult, idx);
-    }
-}
-
-function renderPerLibraryTable(res, idx) {
-    const target = res.top_3[idx] || res.top_3[0];
-    const tbody = document.getElementById('per-lib-tbody');
-    if (!target || !tbody) return;
-
-    tbody.innerHTML = target.librerias.map(lib => {
-        if (!lib.activa) {
-            return `
-                <tr>
-                    <td><strong>${escapeHtml(lib.categoria)}</strong></td>
-                    <td><em>${escapeHtml(lib.nombre)}</em></td>
-                    <td colspan="6"><span class="pill pill-muted">Omitida por regla de parsimonia (0 MB RAM / 0 KB Heap extra)</span></td>
-                </tr>
-            `;
-        }
-        const rawStats = [];
-        if (lib.estrellas_github > 0) rawStats.push(`★ ${(lib.estrellas_github / 1000).toFixed(1)}k`);
-        if (lib.so_usada > 0) rawStats.push(`SO: ${lib.so_usada.toLocaleString('es-MX')}`);
-
-        return `
-            <tr>
-                <td>
-                    <span style="font-weight:700">${escapeHtml(lib.categoria)}</span>
-                    <div style="font-size:0.71rem; color:var(--text-muted)">${escapeHtml(lib.grupo)}</div>
-                </td>
-                <td>
-                    <button type="button" class="tech-inline-cell" onclick="openTechInspectorByName('${escapeHtml(lib.nombre).replace(/'/g, "\\'")}', ${lib.categoria_idx})">
-                        ${renderTechLogoHtml(lib, 'sm')}
-                        <div>
-                            <strong>${escapeHtml(lib.nombre)}</strong>
-                            <div class="mono" style="font-size:0.71rem; color:var(--text-muted)">${rawStats.join(' • ') || escapeHtml(lib.lenguaje)}</div>
-                        </div>
-                    </button>
-                </td>
-                <td>${formatScorePill(lib.popularidad)}</td>
-                <td>
-                    ${formatScorePill(lib.mantenimiento)}
-                    <div class="mono" style="font-size:0.68rem; color:var(--text-muted); margin-top:2px">${escapeHtml(lib.ultimo_commit)}</div>
-                </td>
-                <td>${formatScorePill(lib.compatibilidad)}</td>
-                <td>
-                    <span class="pill ${lib.vulnerabilidades === 0 ? 'pill-emerald' : 'pill-amber'} mono">
-                        ${lib.vulnerabilidades === 0 ? '0 CVEs' : `${lib.vulnerabilidades} alerta`}
-                    </span>
-                </td>
-                <td>${formatScorePill(lib.tendencia)}</td>
-                <td><span class="pill pill-muted">${escapeHtml(lib.fuente_datos)}</span></td>
-            </tr>
-        `;
-    }).join('');
-}
-
-function formatScorePill(val) {
-    const pct = (val * 100).toFixed(0) + '%';
-    const cls = val >= 0.82 ? 'pill-emerald' : (val >= 0.62 ? 'pill-cyan' : 'pill-amber');
-    return `<span class="pill ${cls} mono">${pct}</span>`;
 }
 
 /* ---------------- INSPECTOR LATERAL DE TECNOLOGÍAS ---------------- */
@@ -470,12 +223,6 @@ async function findTech(match) {
 
 async function openTechInspector(catIdx, idGen) {
     const found = await findTech(t => t.categoria_idx === Number(catIdx) && t.id_gen === Number(idGen));
-    if (found) showTechInspectorData(found);
-}
-
-async function openTechInspectorByName(nombre, catIdx) {
-    const found = await findTech(t => t.nombre === nombre && (catIdx === undefined || t.categoria_idx === Number(catIdx)))
-        || await findTech(t => t.nombre === nombre);
     if (found) showTechInspectorData(found);
 }
 
@@ -542,10 +289,10 @@ function showTechInspectorData(tec) {
                 <div class="mbar-item">
                     <div class="mbar-top">
                         <span>${lbl}</span>
-                        <span class="mono" style="color:var(--secondary)">${(val * 100).toFixed(1)}%</span>
+                        <span class="mono" >${(val * 100).toFixed(1)}%</span>
                     </div>
                     <div class="mbar-track">
-                        <div class="mbar-fill" style="width:${Math.round(val * 100)}%; background:linear-gradient(90deg, var(--secondary), var(--emerald))"></div>
+                        <div class="mbar-fill" style="transform:translateX(${Math.round(val * 100) - 100}%)"></div>
                     </div>
                 </div>
             `).join('')}
@@ -741,13 +488,13 @@ function closeDiagramModal() {
 
 /* ---------------- GRÁFICAS INTERACTIVAS HIDPI CANVAS ---------------- */
 const RADAR_AXES = [
-    { key: 'compatibilidad', label: 'Compatibilidad' },
-    { key: 'popularidad', label: 'Popularidad' },
-    { key: 'mantenimiento', label: 'Mantenimiento' },
-    { key: 'tendencia', label: 'Tendencia' },
-    { key: 'talento', label: 'Talento' },
-    { key: 'coincidencia_req', label: 'Requerimientos' },
-    { key: 'seguridad', label: 'Seguridad' },
+    { key: 'compatibilidad', label: 'Compatibilidad', short: 'Compat.' },
+    { key: 'popularidad', label: 'Popularidad', short: 'Popular.' },
+    { key: 'mantenimiento', label: 'Mantenimiento', short: 'Mantenim.' },
+    { key: 'tendencia', label: 'Tendencia', short: 'Tendencia' },
+    { key: 'talento', label: 'Talento', short: 'Talento' },
+    { key: 'coincidencia_req', label: 'Requisitos', short: 'Requisitos' },
+    { key: 'seguridad', label: 'Seguridad', short: 'Seguridad' },
 ];
 
 function renderChartTables(res) {
@@ -767,7 +514,23 @@ function renderChartTables(res) {
     rows('radar-values', RADAR_AXES.map(axis => [axis.label, ...res.top_3.map(entry => entry.metrics[axis.key] || 0)]));
 }
 
+// Los colores salen del tema activo para que las gráficas se lean en claro y en oscuro.
+function chartTheme() {
+    const css = getComputedStyle(document.documentElement);
+    const read = name => css.getPropertyValue(name).trim();
+    return {
+        bg: read('--bg-surface'), text: read('--text-main'), muted: read('--text-muted'), grid: read('--border'),
+        series: [read('--primary'), read('--secondary'), read('--emerald')],
+    };
+}
+
+function alpha(hex, opacity) {
+    return hex + Math.round(opacity * 255).toString(16).padStart(2, '0');
+}
+
 function renderCharts(res) {
+    // Oculta, la gráfica no tiene tamaño. Se dibuja al abrir su pestaña.
+    if (!res || !document.getElementById('canvas-evolution').offsetParent) return;
     drawEvolutionCanvas(document.getElementById('canvas-evolution'), res.historial || [], res.gen_convergencia);
     drawRadarCanvas(document.getElementById('canvas-radar'), res.top_3 || []);
 }
@@ -790,7 +553,9 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
     if (!setup || !historial.length) return;
     const { ctx, w, h } = setup;
 
-    ctx.clearRect(0, 0, w, h);
+    const theme = chartTheme();
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, w, h);
     const pad = { top: 30, right: 22, bottom: 40, left: 50 };
     const pw = w - pad.left - pad.right;
     const ph = h - pad.top - pad.bottom;
@@ -803,10 +568,10 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
     const xOf = (i) => pad.left + (historial.length <= 1 ? pw / 2 : (i / (historial.length - 1)) * pw);
     const yOf = (v) => pad.top + ph - ((v - minY) / spanY) * ph;
 
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.13)';
+    ctx.strokeStyle = theme.grid;
     ctx.lineWidth = 1;
     ctx.font = '11px Plus Jakarta Sans, sans-serif';
-    ctx.fillStyle = '#8b9bb4';
+    ctx.fillStyle = theme.muted;
     for (let s = 0; s <= 5; s++) {
         const val = minY + (spanY * s) / 5;
         const y = yOf(val);
@@ -832,20 +597,20 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
         const cx = xOf(genConv - 1);
         ctx.save();
         ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)';
+        ctx.strokeStyle = theme.series[2];
         ctx.beginPath();
         ctx.moveTo(cx, pad.top);
         ctx.lineTo(cx, h - pad.bottom);
         ctx.stroke();
-        ctx.fillStyle = '#34d399';
+        ctx.fillStyle = theme.series[2];
         ctx.font = '700 10.5px Plus Jakarta Sans, sans-serif';
-        ctx.fillText(`Conv G${genConv}`, Math.min(w - 90, cx + 6), pad.top + 12);
+        ctx.fillText(`Estable en G${genConv}`, Math.min(w - 118, cx + 6), pad.top + 12);
         ctx.restore();
     }
 
     const grad = ctx.createLinearGradient(0, pad.top, 0, h - pad.bottom);
-    grad.addColorStop(0, 'rgba(255, 94, 58, 0.28)');
-    grad.addColorStop(1, 'rgba(255, 94, 58, 0.01)');
+    grad.addColorStop(0, alpha(theme.series[0], .26));
+    grad.addColorStop(1, alpha(theme.series[0], 0));
     ctx.beginPath();
     ctx.moveTo(xOf(0), h - pad.bottom);
     historial.forEach((d, i) => ctx.lineTo(xOf(i), yOf(d.mejor_aptitud)));
@@ -856,7 +621,7 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
 
     ctx.save();
     ctx.setLineDash([6, 4]);
-    ctx.strokeStyle = '#38bdf8';
+    ctx.strokeStyle = theme.series[1];
     ctx.lineWidth = 2.1;
     ctx.beginPath();
     historial.forEach((d, i) => {
@@ -866,7 +631,7 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
     ctx.stroke();
     ctx.restore();
 
-    ctx.strokeStyle = '#ff5e3a';
+    ctx.strokeStyle = theme.series[0];
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     const pts = [];
@@ -878,15 +643,15 @@ function drawEvolutionCanvas(canvas, historial, genConv) {
     ctx.stroke();
 
     ctx.font = '600 11px Plus Jakarta Sans, sans-serif';
-    ctx.fillStyle = '#ff5e3a';
+    ctx.fillStyle = theme.series[0];
     ctx.fillRect(pad.left, 9, 12, 4);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillText('Mejor Aptitud', pad.left + 18, 15);
+    ctx.fillStyle = theme.text;
+    ctx.fillText('Mejor propuesta', pad.left + 18, 15);
 
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(pad.left + 116, 9, 12, 4);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillText('Promedio Población', pad.left + 134, 15);
+    ctx.fillStyle = theme.series[1];
+    ctx.fillRect(pad.left + 132, 9, 12, 4);
+    ctx.fillStyle = theme.text;
+    ctx.fillText('Media', pad.left + 150, 15);
 
     const tooltip = document.getElementById('chart-tooltip');
     canvas.onmousemove = (ev) => {
@@ -916,16 +681,19 @@ function drawRadarCanvas(canvas, top3) {
     const setup = setupHiDPICanvas(canvas);
     if (!setup || !top3.length) return;
     const { ctx, w, h } = setup;
-    ctx.clearRect(0, 0, w, h);
+    const theme = chartTheme();
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, w, h);
 
     const axes = RADAR_AXES;
     const cx = w / 2;
     const cy = h / 2 + 14;
-    const radius = Math.min(w * 0.24, h * 0.30);
+    const narrow = w < 380;
+    const radius = narrow ? Math.min(w * 0.25, h * 0.30) : Math.min(w * 0.27, h * 0.33);
     const n = axes.length;
     const angleOf = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
 
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.strokeStyle = theme.grid;
     ctx.lineWidth = 1;
     for (let ring = 1; ring <= 5; ring++) {
         const rr = (radius * ring) / 5;
@@ -941,7 +709,7 @@ function drawRadarCanvas(canvas, top3) {
     }
 
     ctx.font = '600 10.2px Plus Jakarta Sans, sans-serif';
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = theme.text;
     axes.forEach((ax, i) => {
         const a = angleOf(i);
         ctx.beginPath();
@@ -952,15 +720,11 @@ function drawRadarCanvas(canvas, top3) {
         const lx = cx + (radius + 15) * Math.cos(a);
         const ly = cy + (radius + 14) * Math.sin(a);
         ctx.textAlign = Math.abs(Math.cos(a)) < 0.22 ? 'center' : (Math.cos(a) > 0 ? 'left' : 'right');
-        ctx.fillText(ax.label, lx, ly + 4);
+        ctx.fillText(narrow ? ax.short : ax.label, lx, ly + 4);
     });
     ctx.textAlign = 'left';
 
-    const colors = [
-        { stroke: '#ff5e3a', fill: 'rgba(255, 94, 58, 0.21)' },
-        { stroke: '#38bdf8', fill: 'rgba(56, 189, 248, 0.14)' },
-        { stroke: '#10b981', fill: 'rgba(16, 185, 129, 0.12)' },
-    ];
+    const colors = theme.series.map((stroke, i) => ({ stroke, fill: alpha(stroke, i ? .13 : .2) }));
 
     [...top3].reverse().forEach((entry) => {
         const idx = entry.lugar - 1;
@@ -983,10 +747,10 @@ function drawRadarCanvas(canvas, top3) {
 
     top3.forEach((entry, idx) => {
         const col = colors[idx % colors.length];
-        const lx = 12 + idx * 124;
+        const lx = 12 + idx * Math.min(124, (w - 20) / 3);
         ctx.fillStyle = col.stroke;
         ctx.fillRect(lx, 8, 10, 10);
-        ctx.fillStyle = '#e2e8f0';
+        ctx.fillStyle = theme.text;
         ctx.font = '700 10.8px Plus Jakarta Sans, sans-serif';
         ctx.fillText(`#${entry.lugar} ${entry.metrics.aptitud.toFixed(3)}`, lx + 15, 17);
     });
@@ -1143,7 +907,6 @@ function openSavedProject(id) {
     if (!found) return;
     STATE.currentResult = found;
     STATE.selectedPodiumIdx = 0;
-    STATE.selectedLibTab = 0;
     renderResults(found);
     switchView('results');
 }
@@ -1274,6 +1037,7 @@ function renderComparisonPanel() {
 /* ---------------- EXPORTACIÓN Y HELPERS ---------------- */
 async function copyDockerCompose() {
     const text = document.getElementById('docker-compose-code')?.textContent || '';
+    const btn = document.getElementById('copy-compose');
     try {
         await navigator.clipboard.writeText(text);
     } catch {
@@ -1281,7 +1045,9 @@ async function copyDockerCompose() {
         showToast('No se pudo copiar. Selecciona el texto del manifiesto para copiarlo manualmente.');
         return;
     }
-    showToast('Manifiesto docker-compose.yml copiado');
+    btn.textContent = 'Copiado';
+    setTimeout(() => { btn.textContent = 'Copiar'; }, 2000);
+    showToast('docker-compose.yml copiado al portapapeles.');
 }
 
 function exportCurrentResultMarkdown() {

@@ -2,11 +2,12 @@
     <div class="results-header">
         <div>
             <h1 id="res-title" class="view-title">Resultados de la optimización</h1>
-            <small id="res-date-pill"></small>
-            <p id="res-subtitle" style="color:var(--text-muted); font-size:0.88rem; margin-top:0.15rem"></p>
+            <p id="res-subtitle"></p>
+            <ul id="res-reqs" class="req-pills" aria-label="Requisitos usados"></ul>
         </div>
         <div class="results-actions">
             <button type="button" class="btn btn-secondary btn-sm" onclick="editConfig(STATE.currentResult)">Ajustar y repetir</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="compareCurrentResult()">Comparar con otro proyecto</button>
             <details class="menu">
                 <summary>Exportar</summary>
                 <div class="menu-list">
@@ -14,171 +15,139 @@
                     <button type="button" onclick="exportCurrentResultJson()">Datos en JSON<small>Las tres propuestas con sus métricas</small></button>
                 </div>
             </details>
-            <button type="button" class="btn btn-primary btn-sm" data-nav="history">Comparar Escenarios</button>
         </div>
     </div>
 
-    <!-- KPIs Físicos y Evolutivos -->
-    <div class="kpi-strip">
+    <h2 id="podium-title" class="panel-title">Elige una propuesta</h2>
+    <p class="step-lead">La primera es la mejor puntuada. Todo lo que ves debajo corresponde a la que selecciones.</p>
+    <div id="podium" class="podium" role="group" aria-labelledby="podium-title"></div>
+
+    <dl class="kpi-strip">
         <div class="kpi-card">
-            <div class="kpi-label">Aptitud Global</div>
-            <div id="kpi-fitness" class="kpi-val" style="color:var(--primary)">0.0000</div>
-            <div id="kpi-rank-sub" class="kpi-sub">Índice multi-objetivo [0 - 1]</div>
+            <dt class="kpi-label">Puntuación total</dt>
+            <dd id="kpi-fitness" class="kpi-val"></dd>
+            <dd class="kpi-sub">De 0 a 1, más es mejor</dd>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label">RAM Servidor + BD</div>
-            <div id="kpi-ram" class="kpi-val" style="color:var(--secondary)">0 MB</div>
-            <div id="kpi-ram-sub" class="kpi-sub">Huella estimada en carga</div>
+            <dt class="kpi-label">Memoria del servidor</dt>
+            <dd id="kpi-ram" class="kpi-val"></dd>
+            <dd id="kpi-ram-sub" class="kpi-sub"></dd>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label">Footprint JS Cliente</div>
-            <div id="kpi-heap" class="kpi-val">0 KB</div>
-            <div class="kpi-sub">Bundle + Heap componentes UI</div>
+            <dt class="kpi-label">Peso en el navegador</dt>
+            <dd id="kpi-heap" class="kpi-val"></dd>
+            <dd class="kpi-sub">JavaScript y componentes</dd>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label">Salud de Ecosistema</div>
-            <div id="kpi-conflicts" class="kpi-val" style="color:var(--emerald)">0 Conflictos</div>
-            <div class="kpi-sub">Matriz cruzada por pares</div>
+            <dt class="kpi-label">Conflictos</dt>
+            <dd id="kpi-conflicts" class="kpi-val"></dd>
+            <dd id="kpi-conflicts-sub" class="kpi-sub"></dd>
         </div>
         <div class="kpi-card">
-            <div class="kpi-label">Convergencia AG</div>
-            <div id="kpi-conv" class="kpi-val">Gen -</div>
-            <div id="kpi-time" class="kpi-sub">Tiempo motor: - ms</div>
+            <dt class="kpi-label">Estable desde</dt>
+            <dd id="kpi-conv" class="kpi-val"></dd>
+            <dd id="kpi-time" class="kpi-sub"></dd>
         </div>
+    </dl>
+
+    <div class="result-tabs" role="tablist" aria-label="Detalle de los resultados">
+        {% for id, title in [('stack','Arquitectura'), ('compare','Diferencias'), ('metrics','Indicadores'), ('charts','Gráficas'), ('deploy','Despliegue')] %}
+        <button type="button" role="tab" id="tab-{{ id }}" class="tab-btn" aria-controls="panel-{{ id }}" aria-selected="{{ 'true' if loop.first else 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %} data-result-tab="{{ id }}">{{ title }}</button>
+        {% endfor %}
     </div>
 
-    <!-- Blueprint Topológico con Selector de Podio (#1, #2, #3) -->
-    <div class="winner-banner">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem">
-            <div>
-                <h2 id="blueprint-rank-badge" class="panel-title">Arquitectura seleccionada</h2>
-                <p style="font-size:0.8rem; color:var(--text-muted)">Haz clic en cualquier tecnología para abrir su ficha técnica y evidencia del dataset.</p>
-            </div>
-            <div class="podium-switcher" role="group" aria-label="Seleccionar arquitectura del podio">
-                <button type="button" class="podium-btn active" data-podium-idx="0" onclick="selectPodiumBlueprint(0)" aria-pressed="true">#1 Oro</button>
-                <button type="button" class="podium-btn" data-podium-idx="1" onclick="selectPodiumBlueprint(1)" aria-pressed="false">#2 Plata</button>
-                <button type="button" class="podium-btn" data-podium-idx="2" onclick="selectPodiumBlueprint(2)" aria-pressed="false">#3 Bronce</button>
-            </div>
-        </div>
-
-        <div id="winner-blueprint" class="topology-layers-flow"></div>
-        <div id="winner-metric-bars" class="metrics-bars-grid"></div>
-    </div>
-
-    <!-- Gráficas HiDPI Interactivas -->
-    <div class="charts-grid">
+    <div id="panel-stack" class="result-panel" role="tabpanel" aria-labelledby="tab-stack">
         <div class="panel-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem">
-                <div>
-                    <h2 class="panel-title">Curva de Evolución Genética</h2>
-                    <p style="font-size:0.82rem; color:var(--text-muted)">Mejor individuo vs. promedio poblacional</p>
-                </div>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="downloadCanvasPng('canvas-evolution', 'optastek-evolucion.png')">
-                    PNG ↓
-                </button>
-            </div>
-            <div class="canvas-wrap">
-                <canvas role="img" id="canvas-evolution" class="chart-canvas" aria-label="Gráfica de evolución de aptitud"></canvas>
-            </div>
-            <details class="chart-data">
-                <summary>Ver datos en tabla</summary>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Aptitud por generación">
-                    <table class="data-table" aria-label="Aptitud por generación">
-                        <thead><tr><th scope="col">Generación</th><th scope="col">Mejor</th><th scope="col">Media</th></tr></thead>
-                        <tbody id="evolution-values"></tbody>
-                    </table>
-                </div>
-            </details>
+            <h2 class="panel-title">Tecnologías de esta propuesta</h2>
+            <p class="step-lead">Abre cualquiera para ver su ficha y de dónde salen sus datos.</p>
+            <div id="winner-blueprint" class="topology-layers-flow"></div>
         </div>
-
         <div class="panel-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem">
-                <div>
-                    <h2 class="panel-title">Comparación por criterio</h2>
-                    <p style="font-size:0.82rem; color:var(--text-muted)">Equilibrio en las 7 dimensiones optimizadas</p>
-                </div>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="downloadCanvasPng('canvas-radar', 'optastek-radar-top3.png')">
-                    PNG ↓
-                </button>
-            </div>
-            <div class="canvas-wrap">
-                <canvas role="img" id="canvas-radar" class="chart-canvas" aria-label="Gráfica radar comparativa del Top 3"></canvas>
-            </div>
-            <details class="chart-data">
-                <summary>Ver datos en tabla</summary>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Comparación por criterio">
-                    <table class="data-table" aria-label="Comparación por criterio">
-                        <thead><tr><th scope="col">Criterio</th><th scope="col">Primero</th><th scope="col">Segundo</th><th scope="col">Tercero</th></tr></thead>
-                        <tbody id="radar-values"></tbody>
-                    </table>
-                </div>
-            </details>
+            <h2 class="panel-title">Por qué obtiene esta puntuación</h2>
+            <p class="step-lead">Cada criterio va de 0% a 100% y cuenta según las prioridades que elegiste.</p>
+            <div id="winner-metric-bars" class="metrics-bars-grid"></div>
         </div>
     </div>
 
-    <!-- Tabla Comparativa Top 3 con Logos -->
-    <div class="panel-card" style="margin-bottom: 1.65rem">
-        <h2 class="panel-title">Tecnologías por propuesta</h2>
-        <p style="font-size:0.84rem; color:var(--text-muted)">Contraste capa por capa entre las tres mejores arquitecturas evolucionadas</p>
-        <div class="table-scroll" tabindex="0">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Capa Tecnológica</th>
-                        <th id="th-top1">1er Lugar</th>
-                        <th id="th-top2">2do Lugar</th>
-                        <th id="th-top3">3er Lugar</th>
-                    </tr>
-                </thead>
-                <tbody id="comparative-tbody"></tbody>
+    <div id="panel-compare" class="result-panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
+        <div class="panel-card">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title">Qué cambia entre las tres propuestas</h2>
+                    <p id="compare-note" class="step-lead"></p>
+                </div>
+                <label class="check-inline"><input type="checkbox" id="only-diff"> Mostrar solo diferencias</label>
+            </div>
+            <table class="data-table stack-table" role="table">
+                <thead role="rowgroup"><tr role="row">
+                    <th role="columnheader" scope="col">Capa</th>
+                    <th role="columnheader" scope="col">Propuesta 1</th>
+                    <th role="columnheader" scope="col">Propuesta 2</th>
+                    <th role="columnheader" scope="col">Propuesta 3</th>
+                </tr></thead>
+                <tbody id="comparative-tbody" role="rowgroup"></tbody>
             </table>
         </div>
     </div>
 
-    <!-- Reporte Auditado por Librería -->
-    <div class="panel-card" style="margin-bottom: 1.65rem">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem">
-            <div>
-                <h2 class="panel-title">Indicadores por tecnología</h2>
-                <p style="font-size:0.84rem; color:var(--text-muted)">Métricas por dependencia extraídas de Best of JS, State of JS y Stack Overflow Survey</p>
-            </div>
-            <div class="tabs-bar" role="group" aria-label="Informe por posición">
-                <button type="button" class="tab-btn active" data-lib-tab="0" onclick="selectLibReportTab(0)">1er Lugar</button>
-                <button type="button" class="tab-btn" data-lib-tab="1" onclick="selectLibReportTab(1)">2do Lugar</button>
-                <button type="button" class="tab-btn" data-lib-tab="2" onclick="selectLibReportTab(2)">3er Lugar</button>
-            </div>
-        </div>
-
-        <div class="table-scroll" tabindex="0">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Categoría</th>
-                        <th>Tecnología &amp; Evidencia</th>
-                        <th>Popularidad</th>
-                        <th>Mantenimiento</th>
-                        <th>Compat. Stack</th>
-                        <th>Seguridad / CVEs</th>
-                        <th>Tendencia</th>
-                        <th>Fuente</th>
-                    </tr>
-                </thead>
-                <tbody id="per-lib-tbody"></tbody>
+    <div id="panel-metrics" class="result-panel" role="tabpanel" aria-labelledby="tab-metrics" hidden>
+        <div class="panel-card">
+            <h2 class="panel-title">Indicadores por tecnología</h2>
+            <p class="step-lead">Datos de Best of JS, State of JS y la encuesta de Stack Overflow. La compatibilidad es la media con el resto de la propuesta.</p>
+            <table class="data-table stack-table stack-metrics" role="table">
+                <thead role="rowgroup"><tr role="row">
+                    <th role="columnheader" scope="col">Tecnología</th>
+                    <th role="columnheader" scope="col">Compatibilidad</th>
+                    <th role="columnheader" scope="col">Popularidad</th>
+                    <th role="columnheader" scope="col">Mantenimiento</th>
+                    <th role="columnheader" scope="col">Tendencia</th>
+                    <th role="columnheader" scope="col">Vulnerabilidades</th>
+                </tr></thead>
+                <tbody id="per-lib-tbody" role="rowgroup"></tbody>
             </table>
+            <p id="omitted-libs" class="omitted-libs"></p>
         </div>
     </div>
 
-    <!-- Artefacto docker-compose.yml -->
-    <div class="panel-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem">
-            <div>
-                <h2 class="panel-title">Infraestructura como Código Autogenerada (<code>docker-compose.yml</code>)</h2>
-                <p style="font-size:0.84rem; color:var(--text-muted)">Manifiesto base listo para levantar contenedores del stack seleccionado</p>
+    <div id="panel-charts" class="result-panel" role="tabpanel" aria-labelledby="tab-charts" hidden>
+        <div class="charts-grid">
+            {% for id, title, sub, file, tbody, cols in [
+                ('canvas-evolution','Cómo mejoró la búsqueda','Mejor propuesta y media de cada generación','optastek-evolucion.png','evolution-values',['Generación','Mejor','Media']),
+                ('canvas-radar','Comparación por criterio','Las tres propuestas en siete criterios','optastek-radar-top3.png','radar-values',['Criterio','Propuesta 1','Propuesta 2','Propuesta 3'])
+            ] %}
+            <div class="panel-card">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">{{ title }}</h2>
+                        <p class="step-lead">{{ sub }}</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="downloadCanvasPng('{{ id }}', '{{ file }}')" aria-label="Descargar «{{ title }}» como PNG">Descargar PNG</button>
+                </div>
+                <canvas role="img" id="{{ id }}" class="chart-canvas" aria-label="{{ title }}. {{ sub }}. Los datos están en la tabla siguiente."></canvas>
+                <details class="chart-data">
+                    <summary>Ver datos en tabla</summary>
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Datos: {{ title }}">
+                        <table class="data-table">
+                            <thead><tr>{% for col in cols %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+                            <tbody id="{{ tbody }}"></tbody>
+                        </table>
+                    </div>
+                </details>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="copyDockerCompose()">
-                Copiar Manifiesto
-            </button>
+            {% endfor %}
         </div>
-        <pre tabindex="0" id="docker-compose-code" class="code-block"></pre>
+    </div>
+
+    <div id="panel-deploy" class="result-panel" role="tabpanel" aria-labelledby="tab-deploy" hidden>
+        <div class="panel-card">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title">Punto de partida para Docker</h2>
+                    <p class="step-lead">Guárdalo como <code>docker-compose.yml</code> en la raíz del proyecto. Cambia las contraseñas de ejemplo antes de usarlo.</p>
+                </div>
+                <button type="button" id="copy-compose" class="btn btn-secondary btn-sm" onclick="copyDockerCompose()">Copiar</button>
+            </div>
+            <pre tabindex="0" id="docker-compose-code" class="code-block" aria-label="Contenido de docker-compose.yml"></pre>
+        </div>
     </div>
 </section>
