@@ -30,12 +30,12 @@
     opacity:0;visibility:hidden;
     transition:opacity 180ms var(--ease-out),visibility 0s 180ms;
 }
-.modal-backdrop.open,.drawer-backdrop.open,.loading-overlay.active {
+.modal-backdrop.open,.drawer-backdrop.open,.loading-overlay.open {
     opacity:1;visibility:visible;
     transition:opacity 220ms var(--ease-out),visibility 0s;
 }
 .modal-backdrop>div,.loader-card {transform:scale(.97);transition:transform 220ms var(--ease-out)}
-.modal-backdrop.open>div,.loading-overlay.active .loader-card {transform:none}
+.modal-backdrop.open>div,.loading-overlay.open .loader-card {transform:none}
 /* Ctrl K se usa muchas veces: aparece casi al instante y sin desplazamiento. */
 #cmdk-modal,#cmdk-modal.open {transition-duration:100ms,0s}
 #cmdk-modal>div {transform:none}
@@ -70,6 +70,17 @@ details:not(.menu)[open]::details-content {height:auto;opacity:1}
 .menu>.menu-list {transform-origin:top right;animation:pop 180ms var(--ease-out)}
 @keyframes pop {from {opacity:0;transform:scale(.96) translateY(-4px)}}
 
+/* Pasos del asistente: entran desde el lado hacia el que se avanza. */
+.wizard-step {animation:step-next 260ms var(--ease-out)}
+[data-dir=back] .wizard-step {animation-name:step-back}
+@keyframes step-next {from {opacity:0;transform:translateX(20px)}}
+@keyframes step-back {from {opacity:0;transform:translateX(-20px)}}
+.step-dot,.step-dot b,.step-dot svg {transition:background-color var(--t-pop) ease,color var(--t-pop) ease,opacity var(--t-pop) ease,transform var(--t-pop) var(--ease-out)}
+.stepper li::after {transition:transform 320ms var(--ease-out)}
+.field-error {transition:grid-template-rows var(--t-pop) var(--ease-out),opacity var(--t-pop) ease,visibility 0s var(--t-pop)}
+.field-error.show {transition-delay:0s}
+.suggestion>*,.form-alert:not([hidden]) {animation:fade 240ms var(--ease-out)}
+
 /* Listas de los selectores y navegación móvil */
 .choices:not([hidden]) {transform-origin:top;animation:pop 160ms var(--ease-out)}
 .choices.above:not([hidden]) {transform-origin:bottom}
@@ -95,6 +106,8 @@ details:not(.menu)[open]::details-content {height:auto;opacity:1}
     .tech-inspector.open {opacity:1;transition:opacity 180ms ease,visibility 0s}
     .menu>.menu-list,.choices:not([hidden]) {animation-name:fade}
     #menu[aria-expanded=false]+#navigation {transform:none}
+    .wizard-step,.wizard-step:is([data-dir=back] *),.suggestion>*,.form-alert {animation-name:fade!important}
+    .dna-spinner {animation:pulse 1.4s ease-in-out infinite alternate}
     details:not(.menu)::details-content {transition-property:opacity,content-visibility;transition-duration:var(--t-pop)}
     html {scroll-behavior:auto}
     *,*::before,*::after {animation-name:none}
@@ -102,3 +115,4 @@ details:not(.menu)[open]::details-content {height:auto;opacity:1}
     .btn:active:not(:disabled),.icon:active,.podium-btn:active,.tab-btn:active,
     .bp-node:is(:hover,:active),.topo-node-row:is(:hover,:active) {transform:none}
 }
+@keyframes pulse {from {opacity:.35}}

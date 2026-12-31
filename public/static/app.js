@@ -222,195 +222,6 @@ async function switchView(viewName) {
     }
 }
 
-function initFormControls() {
-    const usrInput = document.getElementById('usuarios_concurrentes');
-    const usrRange = document.getElementById('usuarios_range');
-    const scaleBadge = document.getElementById('escala_badge');
-    const selectTipo = document.getElementById('tipo_sistema');
-
-    document.querySelectorAll("select:not(:empty)").forEach(enhanceSelect);
-    selectTipo.addEventListener('change', updateLiveConfigSummary);
-
-    const updateScaleLabel = (val) => {
-        const n = parseInt(val, 10) || 100;
-        if (!scaleBadge) return;
-        if (n < 1000) scaleBadge.textContent = 'Escala MVP / Interna';
-        else if (n < 10000) scaleBadge.textContent = 'Crecimiento Comercial';
-        else if (n < 50000) scaleBadge.textContent = 'Alta Concurrencia';
-        else scaleBadge.textContent = 'Escala Masiva Enterprise';
-    };
-
-    if (usrRange && usrInput) {
-        usrRange.addEventListener('input', () => {
-            const t = parseFloat(usrRange.value) / 100;
-            const mapped = Math.round((100 * Math.pow(2500, t)) / 50) * 50 || 100;
-            usrInput.value = mapped;
-            updateScaleLabel(mapped);
-            updateLiveConfigSummary();
-        });
-        usrInput.addEventListener('input', () => {
-            const v = Math.max(10, parseInt(usrInput.value, 10) || 100);
-            const t = Math.log(Math.max(1, v / 100)) / Math.log(2500);
-            usrRange.value = Math.max(0, Math.min(100, Math.round(t * 100)));
-            updateScaleLabel(v);
-            updateLiveConfigSummary();
-        });
-    }
-
-    document.querySelectorAll('#ag-optimizer-form input[type="checkbox"]').forEach(cb => {
-        cb.addEventListener('change', updateLiveConfigSummary);
-    });
-
-    document.querySelectorAll('.weight-slider').forEach(slider => {
-        slider.addEventListener('input', () => {
-            const disp = document.getElementById(`val_${slider.id}`);
-            if (disp) disp.textContent = slider.value;
-        });
-    });
-
-    document.querySelectorAll('[data-weight-profile]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const prof = WEIGHT_PROFILES[btn.getAttribute('data-weight-profile')];
-            if (!prof) return;
-            Object.entries(prof).forEach(([k, val]) => {
-                const el = document.getElementById(`w_${k}`);
-                const disp = document.getElementById(`val_w_${k}`);
-                if (el) el.value = val;
-                if (disp) disp.textContent = val;
-            });
-            showToast(`Prioridades aplicadas: ${btn.textContent.trim()}`);
-        });
-    });
-
-    document.querySelectorAll('[data-preset]').forEach(card => {
-        card.addEventListener('click', () => {
-            try {
-                const preset = JSON.parse(card.getAttribute('data-preset'));
-                const runNow = card.getAttribute('data-autorun') === 'true';
-                document.getElementById('templates').open = false;
-                applyPresetToForm(preset);
-                if (runNow) {
-                    switchView('optimizer');
-                    submitOptimization();
-                } else {
-                    switchView('optimizer');
-                    showToast(`Plantilla aplicada: ${preset.nombre}`);
-                }
-            } catch (err) {
-                console.error(err);
-            }
-        });
-    });
-
-    const form = document.getElementById('ag-optimizer-form');
-    if (form) {
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            submitOptimization();
-        });
-    }
-
-    updateLiveConfigSummary();
-}
-
-function updateLiveConfigSummary() {
-    const el = document.getElementById('live-config-summary');
-    if (!el) return;
-    const dom = (document.getElementById('tipo_sistema')?.value || 'e-commerce').toUpperCase();
-    const usrs = (parseInt(document.getElementById('usuarios_concurrentes')?.value, 10) || 1000).toLocaleString('es-MX');
-    const genes = document.getElementById('incluir_opcionales')?.checked ? 16 : 12;
-    const reqKeys = ['alta_disponibilidad', 'tiempo_real', 'soporte_offline', 'ssr', 'graphql', 'multitenant', 'typescript', 'autenticacion_oauth'];
-    const activeReqs = reqKeys.filter(k => document.getElementById(`req_${k}`)?.checked).length;
-    el.textContent = `${dom} · ${usrs} usuarios · ${genes} capas · ${activeReqs} requisitos activos`;
-}
-
-function applyPresetToForm(cfg) {
-    const setVal = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && val !== undefined) el.value = val;
-    };
-
-    setVal('nombre_proyecto', cfg.nombre_proyecto || cfg.nombre || 'Proyecto OptaStek');
-    document.getElementById('tipo_sistema').value = cfg.tipo_sistema || 'e-commerce';
-    document.getElementById('tipo_sistema').dispatchEvent(new Event('sync'));
-    setVal('usuarios_concurrentes', cfg.usuarios_concurrentes || 1000);
-    document.getElementById('usuarios_concurrentes')?.dispatchEvent(new Event('input'));
-
-    setVal('generaciones', cfg.generaciones || 50);
-    setVal('poblacion', cfg.poblacion || 100);
-    if (cfg.prob_cruza !== undefined) setVal('prob_cruza', cfg.prob_cruza);
-    if (cfg.prob_mut_ind !== undefined) setVal('prob_mut_ind', cfg.prob_mut_ind);
-    if (cfg.prob_mut_gen !== undefined) setVal('prob_mut_gen', cfg.prob_mut_gen);
-
-    const optCheck = document.getElementById('incluir_opcionales');
-    if (optCheck && cfg.incluir_opcionales !== undefined) {
-        optCheck.checked = Boolean(cfg.incluir_opcionales);
-    }
-
-    const reqs = cfg.requerimientos || {};
-    ['alta_disponibilidad', 'tiempo_real', 'soporte_offline', 'ssr', 'graphql', 'multitenant', 'typescript', 'autenticacion_oauth'].forEach(k => {
-        const cb = document.getElementById(`req_${k}`);
-        if (cb) cb.checked = Boolean(reqs[k]);
-    });
-
-    updateLiveConfigSummary();
-}
-
-/* ---------------- EJECUCIÓN ASÍNCRONA DEL AG ---------------- */
-async function submitOptimization() {
-    const overlay = document.getElementById('loading-overlay');
-    if (overlay?.classList.contains('active')) return;
-    overlay?.classList.add('active');
-
-    const reqs = {};
-    ['alta_disponibilidad', 'tiempo_real', 'soporte_offline', 'ssr', 'graphql', 'multitenant', 'typescript', 'autenticacion_oauth'].forEach(k => {
-        reqs[k] = document.getElementById(`req_${k}`)?.checked ? 1 : 0;
-    });
-
-    const pesos = {};
-    ['compatibilidad', 'coincidencia_req', 'mantenimiento', 'talento', 'memoria', 'popularidad', 'tendencia', 'seguridad'].forEach(k => {
-        const el = document.getElementById(`w_${k}`);
-        if (el) pesos[k] = parseFloat(el.value) || 0;
-    });
-
-    const payload = {
-        nombre_proyecto: document.getElementById('nombre_proyecto')?.value.trim() || 'Proyecto OptaStek',
-        tipo_sistema: document.getElementById('tipo_sistema')?.value || 'e-commerce',
-        usuarios_concurrentes: parseInt(document.getElementById('usuarios_concurrentes')?.value, 10) || 1000,
-        generaciones: parseInt(document.getElementById('generaciones')?.value, 10) || 50,
-        poblacion: parseInt(document.getElementById('poblacion')?.value, 10) || 100,
-        prob_cruza: parseFloat(document.getElementById('prob_cruza')?.value) || 0.75,
-        prob_mut_ind: parseFloat(document.getElementById('prob_mut_ind')?.value) || 0.30,
-        prob_mut_gen: parseFloat(document.getElementById('prob_mut_gen')?.value) || 0.12,
-        incluir_opcionales: document.getElementById('incluir_opcionales')?.checked ?? true,
-        requerimientos: reqs,
-        pesos: pesos,
-    };
-
-    try {
-        const resp = await fetch('/api/optimize', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        });
-        if (!resp.ok) throw new Error('Error al ejecutar el motor evolutivo');
-        const result = await resp.json();
-
-        STATE.currentResult = result;
-        STATE.selectedPodiumIdx = 0;
-        STATE.selectedLibTab = 0;
-        saveProjectToHistory(result);
-        renderResults(result);
-        switchView('results');
-        showToast(`Arquitectura óptima evolucionada en ${result.tiempo_ejecucion_ms} ms`);
-    } catch (err) {
-        console.error(err);
-        showToast('No fue posible completar la optimización.');
-    } finally {
-        overlay?.classList.remove('active');
-    }
-}
-
 /* ---------------- DASHBOARD DE RESULTADOS Y PODIO TOPOLÓGICO ---------------- */
 function renderResults(res) {
     if (!res || !res.top_3 || !res.top_3.length) return;
@@ -794,7 +605,9 @@ function initGlobalShortcuts() {
             return;
         }
         if (e.key === 'Escape') {
-            if (document.getElementById('cmdk-modal')?.classList.contains('open')) {
+            if (document.getElementById('loading-overlay').classList.contains('open')) {
+                cancelOptimization();
+            } else if (document.getElementById('cmdk-modal')?.classList.contains('open')) {
                 closeCommandPalette();
             } else if (document.getElementById('diagram-modal')?.classList.contains('open')) {
                 closeDiagramModal();
@@ -1512,9 +1325,14 @@ function openSavedProject(id) {
 function cloneSavedProjectToForm(id) {
     const found = STATE.history.find(p => p.id === id);
     if (!found || !found.config) return;
-    applyPresetToForm(found.config);
+    editConfig(found);
+}
+
+function editConfig(project) {
+    applyConfigToForm(project.config);
+    showStep(0);
     switchView('optimizer');
-    showToast(`Parámetros cargados desde "${found.nombre_proyecto}"`);
+    showToast(`Configuración de «${project.nombre_proyecto}» cargada. Cambia lo que quieras y vuelve a optimizar.`);
 }
 
 function deleteSavedProject(id) {

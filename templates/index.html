@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="/static/motion.css">
     <script src="/static/search-select.js" defer></script>
     <script src="/static/interface.js" defer></script>
+    <script src="/static/optimizer.js" defer></script>
 </head>
 <body>
     <a onclick="event.preventDefault(); document.getElementById('main-workspace').focus()" href="#main-workspace" class="skip-link">Saltar al contenido principal</a>
@@ -69,13 +70,12 @@
     </div>
 
     <!-- OVERLAY DE EVOLUCIÓN -->
-    <div id="loading-overlay" class="loading-overlay" role="status" aria-live="assertive">
+    <div id="loading-overlay" class="loading-overlay" role="dialog" aria-modal="true" aria-labelledby="loading-title" aria-describedby="loading-detail">
         <div class="loader-card">
             <div class="dna-spinner"></div>
-            <h2 class="panel-title">Buscando arquitecturas…</h2>
-            <p style="color:var(--text-muted); font-size:0.88rem; margin-top:0.45rem">
-                Cruzando cromosomas de {{ total_capas }} capas sobre métricas reales de compatibilidad, talento, mantenimiento y memoria.
-            </p>
+            <h2 id="loading-title" class="panel-title">Buscando arquitecturas…</h2>
+            <p id="loading-detail" role="status"></p>
+            <button type="button" id="cancel-run" class="btn btn-ghost btn-sm">Cancelar</button>
         </div>
     </div>
 

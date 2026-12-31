@@ -112,8 +112,6 @@ document.addEventListener('keydown', event => {
     }
 }, true);
 
-const advanced = document.getElementById('advanced');
-advanced.addEventListener('invalid', () => { advanced.open = true; }, true);
 new ResizeObserver(([entry]) => {
     if (entry.target.offsetHeight) {
         document.documentElement.style.setProperty('--bar-height', entry.target.offsetHeight + 'px');

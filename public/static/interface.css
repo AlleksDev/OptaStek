@@ -248,10 +248,78 @@ button.tech-inline-cell:hover strong {text-decoration:underline}
 .choices [aria-selected=true]::after {content:"✓";margin-left:auto;padding-left:.6rem}
 select[hidden] {display:none}
 
-/* Acción persistente del optimizador */
-#advanced {margin:1rem 0 2rem}
-#advanced p {margin:1rem 0 1.5rem;color:var(--text-muted)}
-#view-optimizer {padding-bottom:var(--bar-height,6rem)}
+/* Asistente del optimizador */
+.stepper {display:grid;grid-template-columns:repeat(3,1fr);margin:1.5rem 0 1.25rem;list-style:none}
+.stepper li {position:relative}
+/* La línea une cada paso con el siguiente y se llena al completarlo. */
+.stepper li:not(:last-child)::before,.stepper li:not(:last-child)::after {
+    content:"";position:absolute;top:21px;left:13.25rem;right:.75rem;height:2px;border-radius:2px;background:var(--border)
+}
+.stepper li:not(:last-child)::after {background:var(--primary);transform:scaleX(0);transform-origin:left}
+.stepper li:has(.is-done)::after {transform:none}
+.stepper button {
+    position:relative;display:flex;align-items:center;gap:.75rem;padding:0 .75rem 0 0;border:none;border-radius:999px;
+    background:none;color:var(--text-muted);text-align:left;cursor:pointer
+}
+.stepper strong,.stepper small {display:block;line-height:1.35}
+.stepper strong {font-size:.94rem}
+.stepper small {font-size:.8rem}
+.stepper [aria-current],.stepper .is-done,.stepper button:hover {color:var(--text-main)}
+.step-dot {flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--bg-elevated);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.step-dot>* {grid-area:1/1}
+.step-dot svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6)}
+[aria-current] .step-dot {background:var(--primary);color:var(--ink)}
+.is-done .step-dot {background:var(--primary-soft);color:var(--primary)}
+.is-done .step-dot b {opacity:0}
+.is-done .step-dot svg {opacity:1;transform:none}
+
+.wizard {display:grid;grid-template-columns:minmax(0,1fr) 20rem;gap:1.25rem;align-items:start;margin-bottom:2rem}
+.wizard-step[hidden],.bar-actions [hidden] {display:none}
+.step-lead {margin:.3rem 0 1.5rem;color:var(--text-muted);font-size:.92rem}
+.step-subtitle {margin:1.75rem 0 .75rem;font-size:1rem}
+.wizard-step>h2:focus {outline:none!important}
+.wizard-step details {margin:1.25rem 0 0}
+.wizard-step details>.field-help {margin-bottom:1rem}
+.field-help {margin-top:.4rem;color:var(--text-muted);font-size:.82rem;line-height:1.5}
+.field-error {display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden}
+.field-error.show {grid-template-rows:1fr;opacity:1;visibility:visible}
+.field-error p {overflow:hidden;color:var(--danger);font-size:.85rem;font-weight:600}
+.field-error.show p {padding-top:.4rem}
+input[aria-invalid=true] {border-color:var(--danger)!important}
+.range-marks {display:flex;justify-content:space-between;color:var(--text-muted);font-size:.76rem;font-variant-numeric:tabular-nums}
+.req-toggle input[type=radio] {accent-color:var(--primary);width:16px;height:16px;min-height:0;margin-top:.18rem;flex-shrink:0}
+.req-toggle {position:relative}
+.req-toggle:has(input:checked) {border-color:var(--primary);background:var(--primary-soft)}
+.req-toggle:has(input:focus-visible) {outline:3px solid var(--secondary);outline-offset:2px}
+.req-toggle input:focus-visible {outline:none!important}
+.req-info strong {font-size:.92rem}
+.req-info span {font-size:.82rem;line-height:1.5}
+.weight-box output {color:var(--primary)}
+.weight-box input {min-height:32px}
+.params-row {grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
+.params-row .field-group {margin:0}
+
+.suggestion,.form-alert {
+    display:flex;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;flex-wrap:wrap;
+    padding:.8rem 1rem;border-radius:var(--radius-sm);font-size:.9rem
+}
+.suggestion {margin-bottom:1rem;background:var(--secondary-soft)}
+.suggestion p,.form-alert p {flex:1 1 18rem}
+.form-alert {margin-bottom:1rem;border:1px solid var(--danger);background:var(--danger-soft)}
+.form-alert[hidden] {display:none}
+
+.config-summary {position:sticky;top:6.5rem}
+.config-summary dl {margin:.75rem 0 1rem}
+.config-summary dl>div {padding:.42rem 0;border-bottom:1px solid var(--border)}
+.config-summary dt {color:var(--text-muted);font-size:.78rem}
+.config-summary dd button {
+    min-height:28px;padding:0;border:none;background:none;color:var(--text-main);font-size:.9rem;font-weight:600;line-height:1.4;text-align:left;cursor:pointer
+}
+.config-summary dd button:hover {color:var(--primary);text-decoration:underline;text-underline-offset:.2em}
+.config-summary .is-pending {color:var(--amber)}
+.config-summary .btn {width:100%}
+.loading-overlay {padding:1rem}
+.loader-card p {margin:.5rem 0 1.25rem;color:var(--text-muted);font-size:.9rem;text-wrap:balance}
 html:has(#view-optimizer.active) {scroll-padding-bottom:calc(var(--bar-height,6rem) + 1rem)}
 .submit-bar {
     position:fixed;bottom:0;left:0;right:0;z-index:45;
@@ -259,14 +327,27 @@ html:has(#view-optimizer.active) {scroll-padding-bottom:calc(var(--bar-height,6r
     padding:1rem max(var(--gutter),calc((100vw - 1376px)/2 + var(--gutter))) calc(1rem + env(safe-area-inset-bottom));
     background:var(--bg-surface);border-top:1px solid var(--border);box-shadow:0 -6px 24px #0001;
 }
-.submit-bar button {flex-shrink:0}
-.submit-bar small {color:var(--text-muted)}
-#live-config-summary {font-weight:600;font-size:.94rem}
+.bar-actions {display:flex;gap:.6rem;flex-shrink:0}
+#step-hint {color:var(--text-muted);font-size:.92rem}
 body:has(#view-optimizer.active) .toast-msg {bottom:calc(var(--bar-height,6rem) + .75rem)}
 @media(max-width:700px),(max-height:480px) {
     .submit-bar {padding-block:.65rem calc(.65rem + env(safe-area-inset-bottom))}
-    .submit-bar button {width:100%}
-    .submit-bar>div {display:none}
+    .bar-actions {flex:1}
+    .bar-actions .btn-primary {flex:1}
+    #step-hint {display:none}
+}
+@media(max-width:1080px) {
+    /* El resumen aparece en el último paso, justo antes de ejecutar. */
+    .wizard {grid-template-columns:minmax(0,1fr)}
+    form:not([data-step="2"]) .config-summary {display:none}
+    .config-summary {position:static}
+    .config-summary dl>div {display:grid;grid-template-columns:minmax(6.5rem,.6fr) 1fr;gap:.75rem;align-items:baseline}
+}
+@media(max-width:700px) {
+    .stepper button {flex-direction:column;gap:.4rem;width:100%;padding:0;border-radius:var(--radius-sm);text-align:center}
+    .stepper small {display:none}
+    .stepper strong {font-size:.85rem}
+    .stepper li:not(:last-child)::before,.stepper li:not(:last-child)::after {left:calc(50% + 30px);right:calc(-50% + 30px)}
 }
 
 .choices [aria-disabled=true] {color:var(--text-muted);cursor:default}
