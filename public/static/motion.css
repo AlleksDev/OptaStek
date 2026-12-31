@@ -1,0 +1,34 @@
+/* Movimiento de la interfaz.
+   Transiciones para lo que se puede interrumpir, @starting-style para lo que se inserta.
+   Solo se animan opacity y transform, salvo la altura de los desplegables. */
+:root {
+    --ease-out:cubic-bezier(.23,1,.32,1);
+    --ease-in-out:cubic-bezier(.77,0,.175,1);
+    --ease-drawer:cubic-bezier(.32,.72,0,1);
+    --t-press:140ms; --t-hover:160ms; --t-pop:200ms; --t-panel:260ms;
+    interpolate-size:allow-keywords;
+}
+
+/* Hover, presión y selección */
+.btn,.icon,.nav-btn,.podium-btn,.tab-btn,.topo-node-row,.bp-node,.preset-card,.req-toggle,
+.cmdk-item,.choices [role=option],summary,.data-table td,select,.site-footer a {
+    transition:background-color var(--t-hover) ease,border-color var(--t-hover) ease,
+        color var(--t-hover) ease,opacity var(--t-hover) ease,transform var(--t-press) var(--ease-out);
+}
+.btn:active:not(:disabled),.icon:active,.podium-btn:active,.tab-btn:active,.bp-node:active,.topo-node-row:active {transform:scale(.97)}
+@media not ((hover:hover) and (pointer:fine)) {
+    .bp-node:not(:active):hover,.topo-node-row:not(:active):hover {transform:none}
+}
+
+/* Cambio de vista: solo opacidad, porque un transform descolocaría la barra fija. */
+.view-section.active {animation:fade 220ms var(--ease-out)}
+@keyframes fade {from {opacity:0}}
+@keyframes rise {from {opacity:0;transform:translateY(10px)}}
+
+@media (prefers-reduced-motion:reduce) {
+    html {scroll-behavior:auto}
+    *,*::before,*::after {animation-name:none}
+    .view-section.active {animation-name:fade}
+    .btn:active:not(:disabled),.icon:active,.podium-btn:active,.tab-btn:active,
+    .bp-node:is(:hover,:active),.topo-node-row:is(:hover,:active) {transform:none}
+}

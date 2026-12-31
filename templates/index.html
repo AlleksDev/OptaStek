@@ -1,17 +1,22 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="OptaStek: Plataforma inteligente de selección óptima de stack tecnológico y ecosistema de librerías mediante Algoritmos Genéticos y datasets reales.">
     <meta name="theme-color" content="#0a0d14">
     <title>OptaStek — Estudio de Arquitectura Evolutiva con IA</title>
+    <script>
+        // Aplica el tema guardado antes de pintar para evitar el destello oscuro.
+        try { document.documentElement.dataset.theme = localStorage.getItem('optastek.theme') === 'light' ? 'light' : 'dark'; } catch {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet" href="/static/interface.css">
+    <link rel="stylesheet" href="/static/motion.css">
     <script src="/static/search-select.js" defer></script>
     <script src="/static/interface.js" defer></script>
 </head>
@@ -54,7 +59,7 @@
     <div id="diagram-modal" class="modal-backdrop" onclick="if(event.target===this) closeDiagramModal()" role="dialog" aria-modal="true" aria-label="Diagrama original del problema">
         <div class="panel-card" style="max-width:780px; width:100%; max-height:86vh; overflow:auto">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.9rem">
-                <h3>Diagrama Original del Planteamiento del Problema</h3>
+                <h2 class="panel-title">Diagrama original del problema</h2>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="closeDiagramModal()">Cerrar (Esc)</button>
             </div>
             <div style="background:#fff; border-radius:12px; padding:1rem; text-align:center">
@@ -67,7 +72,7 @@
     <div id="loading-overlay" class="loading-overlay" role="status" aria-live="assertive">
         <div class="loader-card">
             <div class="dna-spinner"></div>
-            <h3>Buscando arquitecturas…</h3>
+            <h2 class="panel-title">Buscando arquitecturas…</h2>
             <p style="color:var(--text-muted); font-size:0.88rem; margin-top:0.45rem">
                 Cruzando cromosomas de {{ total_capas }} capas sobre métricas reales de compatibilidad, talento, mantenimiento y memoria.
             </p>
