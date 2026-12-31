@@ -13,8 +13,8 @@ const VIEW_TITLES = {
     landing: 'Inicio',
     optimizer: 'Optimizador',
     results: 'Resultados',
-    catalog: 'Catálogo & Matriz de Compatibilidad',
-    history: 'Historial & Comparador de Escenarios',
+    catalog: 'Catálogo',
+    history: 'Historial',
 };
 
 const DOMAIN_SVGS = {
@@ -82,7 +82,6 @@ const STATE = {
     selectedLibTab: 0,
     heroShowcaseIdx: 0,
     catalogData: null,
-    catalogIndexByKey: {},
     history: [],
     compareIds: [],
     cmdkItems: [],
@@ -172,7 +171,7 @@ function renderHeroShowcase() {
                 </span>
                 <span class="pill pill-muted mono" style="font-size:0.68rem">${escapeHtml(n.meta)}</span>
             </button>
-            ${n.edge ? `<div class="topo-connector"><span>⇣</span><span>${escapeHtml(n.edge)}</span></div>` : ''}
+            ${n.edge ? `<div class="topo-connector">${escapeHtml(n.edge)}</div>` : ''}
         </div>
     `).join('');
 }
@@ -211,9 +210,6 @@ async function switchView(viewName) {
 
     showRoute(viewName);
 
-    if (viewName === 'catalog' && STATE.catalogData) {
-        renderCatalogTable();
-    }
     if (viewName === 'results' && STATE.currentResult) {
         requestAnimationFrame(() => renderCharts(STATE.currentResult));
     }
@@ -463,17 +459,23 @@ function formatScorePill(val) {
 }
 
 /* ---------------- INSPECTOR LATERAL DE TECNOLOGÍAS ---------------- */
-function openTechInspector(catIdx, idGen) {
-    if (!STATE.catalogData) return;
-    const found = STATE.catalogData.tecnologias.find(t => t.categoria_idx === Number(catIdx) && t.id_gen === Number(idGen));
+async function findTech(match) {
+    // La ficha espera al catálogo si aún se está cargando.
+    if (!STATE.catalogData && !await catalog.ready) {
+        showToast('No se pudo cargar la ficha.', { label: 'Reintentar', run: loadCatalog });
+        return null;
+    }
+    return STATE.catalogData.tecnologias.find(match);
+}
+
+async function openTechInspector(catIdx, idGen) {
+    const found = await findTech(t => t.categoria_idx === Number(catIdx) && t.id_gen === Number(idGen));
     if (found) showTechInspectorData(found);
 }
 
-function openTechInspectorByName(nombre, catIdx) {
-    if (!STATE.catalogData) return;
-    const found = STATE.catalogData.tecnologias.find(
-        t => t.nombre === nombre && (catIdx === undefined || t.categoria_idx === Number(catIdx))
-    ) || STATE.catalogData.tecnologias.find(t => t.nombre === nombre);
+async function openTechInspectorByName(nombre, catIdx) {
+    const found = await findTech(t => t.nombre === nombre && (catIdx === undefined || t.categoria_idx === Number(catIdx)))
+        || await findTech(t => t.nombre === nombre);
     if (found) showTechInspectorData(found);
 }
 
@@ -485,11 +487,11 @@ function showTechInspectorData(tec) {
     if (!drawer || !content) return;
 
     const gauges = [
-        ['Popularidad Industrial', tec.popularidad],
-        ['Mantenimiento Activo', tec.mantenimiento],
-        ['Oferta de Talento', tec.talento],
-        ['Proyección / Tendencia', tec.tendencia],
-        ['Índice de Seguridad', tec.seguridad],
+        ['Popularidad', tec.popularidad],
+        ['Mantenimiento', tec.mantenimiento],
+        ['Talento disponible', tec.talento],
+        ['Tendencia', tec.tendencia],
+        ['Seguridad', tec.seguridad],
     ];
 
     const capsHtml = (tec.capacidades && tec.capacidades.length)
@@ -508,34 +510,33 @@ function showTechInspectorData(tec) {
             <button type="button" id="btn-close-inspector" class="btn btn-ghost btn-sm" onclick="closeTechInspector()" aria-label="Cerrar ficha">${ICON_CLOSE}</button>
         </div>
 
-        <p style="font-size:0.88rem; color:var(--text-secondary); background:var(--bg-surface); border:1px solid var(--border); padding:0.9rem; border-radius:10px; margin-bottom:1.15rem">
-            ${escapeHtml(tec.descripcion || 'Componente verificado del catálogo arquitectónico de OptaStek.')}
-        </p>
+        ${tec.descripcion && !tec.descripcion.startsWith('Tecnología de ')
+            ? `<p style="color:var(--text-secondary); font-size:.94rem; margin-bottom:1.15rem">${escapeHtml(tec.descripcion)}</p>` : ''}
 
         <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:0.65rem; margin-bottom:1.2rem">
             <div class="weight-box">
-                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase">GitHub Stars</div>
-                <div class="mono" style="font-size:1.08rem; font-weight:800; margin-top:2px">${tec.estrellas_github > 0 ? '★ ' + tec.estrellas_github.toLocaleString('es-MX') : 'N/A (Core/Cloud)'}</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); ">Estrellas en GitHub</div>
+                <div class="mono" style="font-size:1.08rem; font-weight:800; margin-top:2px">${tec.estrellas_github > 0 ? '★ ' + tec.estrellas_github.toLocaleString('es-MX') : 'Sin dato'}</div>
             </div>
             <div class="weight-box">
-                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase">Stack Overflow Devs</div>
-                <div class="mono" style="font-size:1.08rem; font-weight:800; margin-top:2px">${tec.so_usada > 0 ? tec.so_usada.toLocaleString('es-MX') + ' usuarios' : 'Sub-librería esp.'}</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); ">Uso en Stack Overflow</div>
+                <div class="mono" style="font-size:1.08rem; font-weight:800; margin-top:2px">${tec.so_usada > 0 ? tec.so_usada.toLocaleString('es-MX') + ' usuarios' : 'Sin dato'}</div>
             </div>
             <div class="weight-box">
-                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase">Footprint Memoria</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); ">Memoria base</div>
                 <div class="mono" style="font-size:0.95rem; font-weight:700; margin-top:2px">
                     ${tec.ram_idle_mb > 0 ? `${tec.ram_idle_mb} MB RAM` : `${tec.heap_idle_kb} KB Heap`}
                 </div>
             </div>
             <div class="weight-box">
-                <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase">Último Commit / CVEs</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); ">Último commit y CVE</div>
                 <div class="mono" style="font-size:0.86rem; font-weight:700; margin-top:2px">
                     ${escapeHtml(tec.ultimo_commit)} • ${tec.vulnerabilidades_conocidas} ${tec.vulnerabilidades_conocidas === 1 ? 'CVE' : 'CVEs'}
                 </div>
             </div>
         </div>
 
-        <h3 style="font-size:0.84rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:0.7rem">Telemetría Normalizada del Dataset</h3>
+        <h3 style="font-size:0.94rem; margin-bottom:0.7rem">Puntuaciones</h3>
         <div style="display:flex; flex-direction:column; gap:0.65rem; margin-bottom:1.25rem">
             ${gauges.map(([lbl, val]) => `
                 <div class="mbar-item">
@@ -550,7 +551,7 @@ function showTechInspectorData(tec) {
             `).join('')}
         </div>
 
-        <h3 style="font-size:0.84rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:0.55rem">Capacidades Arquitectónicas</h3>
+        <h3 style="font-size:0.94rem; margin-bottom:0.55rem">Cubre estos requisitos</h3>
         <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1.25rem">${capsHtml}</div>
 
         <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:1.25rem">
@@ -559,9 +560,9 @@ function showTechInspectorData(tec) {
 
         <div style="display:flex; gap:0.6rem; flex-wrap:wrap">
             <button type="button" class="btn btn-primary btn-sm" onclick="jumpToCompatSimulator(${tec.categoria_idx}, ${tec.id_gen})">
-                Simular Compatibilidad ↔
+                Comparar con otra
             </button>
-            ${tec.url ? `<a href="${escapeHtml(tec.url)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Sitio Oficial ↗</a>` : ''}
+            ${tec.url ? `<a href="${escapeHtml(tec.url)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Sitio oficial</a>` : ''}
         </div>
     `;
 
@@ -580,17 +581,6 @@ function closeTechInspector() {
     }
     if (STATE.lastFocusedElement && typeof STATE.lastFocusedElement.focus === 'function') {
         STATE.lastFocusedElement.focus();
-    }
-}
-
-function jumpToCompatSimulator(catIdx, idGen) {
-    closeTechInspector();
-    switchView('catalog');
-    const selA = document.getElementById('compat-sel-a');
-    if (selA) {
-        selA.value = `${catIdx}:${idGen}`;
-        selA.dispatchEvent(new Event('sync'));
-        evaluatePairCompatibility();
     }
 }
 
@@ -660,11 +650,12 @@ function renderCommandResults(query) {
     const results = [];
 
     const navActions = [
-        { title: 'Ir a Inicio', tag: 'Vista', action: () => { closeCommandPalette(); switchView('landing'); } },
+        { title: 'Ir al inicio', tag: 'Vista', action: () => { closeCommandPalette(); switchView('landing'); } },
         { title: 'Abrir optimizador', tag: 'Vista', action: () => { closeCommandPalette(); switchView('optimizer'); } },
-        { title: 'Ver Resultados Activos', tag: 'Vista', action: () => { closeCommandPalette(); switchView('results'); } },
-        { title: 'Explorar Catálogo y Simulador de Compatibilidad', tag: 'Vista', action: () => { closeCommandPalette(); switchView('catalog'); } },
-        { title: 'Abrir Historial Local y Comparador de Escenarios', tag: 'Vista', action: () => { closeCommandPalette(); switchView('history'); } },
+        { title: 'Ver resultados', tag: 'Vista', action: () => { closeCommandPalette(); switchView('results'); } },
+        { title: 'Explorar el catálogo', tag: 'Vista', action: () => { closeCommandPalette(); switchView('catalog'); } },
+        { title: 'Comparar dos tecnologías', tag: 'Acción', action: async () => { closeCommandPalette(); await switchView('catalog'); goToCompat(); } },
+        { title: 'Abrir historial y comparar proyectos', tag: 'Vista', action: () => { closeCommandPalette(); switchView('history'); } },
     ];
 
     navActions.forEach(a => {
@@ -1008,171 +999,6 @@ function downloadCanvasPng(canvasId, filename) {
     link.download = filename;
     link.href = canvas.toDataURL('image/png');
     link.click();
-}
-
-/* ---------------- CATÁLOGO DE 138 TECNOLOGÍAS Y SIMULADOR ---------------- */
-async function loadCatalog() {
-    try {
-        const resp = await fetch('/api/catalog');
-        if (!resp.ok) return;
-        STATE.catalogData = await resp.json();
-        populateCompatibilitySelects(STATE.catalogData.tecnologias);
-        renderCatalogTable();
-
-        ['cat-search', 'cat-group-filter', 'cat-sort'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el && !el.dataset.bound) {
-                el.dataset.bound = '1';
-                el.addEventListener(id === 'cat-search' ? 'input' : 'change', renderCatalogTable);
-            }
-        });
-    } catch (err) {
-        console.error(err);
-    }
-}
-
-function resetCatalogFilters() {
-    const s = document.getElementById('cat-search');
-    const g = document.getElementById('cat-group-filter');
-    if (s) s.value = '';
-    if (g) {
-        g.value = 'ALL';
-        g.dispatchEvent(new Event('sync'));
-    }
-    renderCatalogTable();
-    s?.focus();
-}
-
-function populateCompatibilitySelects(tecs) {
-    const selA = document.getElementById('compat-sel-a');
-    const selB = document.getElementById('compat-sel-b');
-    if (!selA || !selB) return;
-
-    const optsHtml = tecs.map(t =>
-        `<option value="${t.categoria_idx}:${t.id_gen}">[${escapeHtml(t.categoria)}] ${escapeHtml(t.nombre)}</option>`
-    ).join('');
-    selA.innerHTML = optsHtml;
-    selB.innerHTML = optsHtml;
-
-    if (tecs.length > 13) selB.selectedIndex = 12;
-    [selA, selB].forEach(enhanceSelect);
-
-    const triggerTest = () => evaluatePairCompatibility();
-    selA.onchange = triggerTest;
-    selB.onchange = triggerTest;
-    const btn = document.getElementById('btn-test-compat');
-    if (btn) btn.onclick = triggerTest;
-    triggerTest();
-}
-
-async function evaluatePairCompatibility() {
-    const selA = document.getElementById('compat-sel-a');
-    const selB = document.getElementById('compat-sel-b');
-    const out = document.getElementById('compat-result');
-    if (!selA || !selB || !out || !selA.value || !selB.value) return;
-
-    const [catA, idA] = selA.value.split(':');
-    const [catB, idB] = selB.value.split(':');
-    try {
-        const resp = await fetch(`/api/compatibility?cat_a=${catA}&id_a=${idA}&cat_b=${catB}&id_b=${idB}`);
-        const data = await resp.json();
-        const pct = Math.round(data.score * 100);
-        const cls = data.score >= 0.88 ? 'pill-emerald' : (data.score >= 0.65 ? 'pill-cyan' : 'pill-danger');
-        out.innerHTML = `
-            <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap">
-                <span style="display:inline-flex; align-items:center; gap:0.5rem">
-                    ${renderTechLogoHtml({ nombre: data.tec_a, icono_url: data.icono_a, color_marca: data.color_a })}
-                    <strong>${escapeHtml(data.tec_a)}</strong>
-                </span>
-                <span class="mono" style="color:var(--primary); font-weight:800">⇄</span>
-                <span style="display:inline-flex; align-items:center; gap:0.5rem">
-                    ${renderTechLogoHtml({ nombre: data.tec_b, icono_url: data.icono_b, color_marca: data.color_b })}
-                    <strong>${escapeHtml(data.tec_b)}</strong>
-                </span>
-            </div>
-            <div style="display:flex; align-items:center; gap:0.85rem">
-                <span class="pill ${cls}" style="font-size:0.82rem; padding:0.28rem 0.75rem">${escapeHtml(data.nivel)}</span>
-                <span class="mono" style="font-size:1.55rem; font-weight:800; color:var(--text-main)">${pct}%</span>
-            </div>
-        `;
-    } catch (e) {
-        console.error(e);
-    }
-}
-
-function renderCatalogTable() {
-    if (!STATE.catalogData) return;
-    const rawQ = document.getElementById('cat-search')?.value || '';
-    const q = normalizeText(rawQ);
-    const grp = document.getElementById('cat-group-filter')?.value || 'ALL';
-    const sortBy = document.getElementById('cat-sort')?.value || 'popularidad';
-
-    const resetBtn = document.getElementById('btn-reset-catalog');
-    if (resetBtn) resetBtn.style.display = (q || grp !== 'ALL') ? 'inline-flex' : 'none';
-
-    let items = STATE.catalogData.tecnologias.filter(t => {
-        if (grp !== 'ALL' && t.grupo !== grp) return false;
-        if (q) {
-            const hay = normalizeText(`${t.nombre} ${t.categoria} ${t.lenguaje} ${t.ecosistema} ${t.fuente_datos}`);
-            if (!hay.includes(q)) return false;
-        }
-        return true;
-    });
-
-    items.sort((a, b) => {
-        if (sortBy === 'ram_asc') return (a.ram_idle_mb + a.heap_idle_kb / 10) - (b.ram_idle_mb + b.heap_idle_kb / 10);
-        return (b[sortBy] || 0) - (a[sortBy] || 0);
-    });
-
-    const lbl = document.getElementById('cat-count-label');
-    if (lbl) lbl.textContent = `${items.length} tecnologías encontradas`;
-
-    const tbody = document.getElementById('catalog-tbody');
-    if (!tbody) return;
-
-    if (!items.length) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="9" style="text-align:center; padding:2.4rem">
-                    <div style="font-weight:700; margin-bottom:0.35rem">Sin resultados para "${escapeHtml(rawQ)}"</div>
-                    <div style="color:var(--text-muted); font-size:0.84rem; margin-bottom:0.9rem">Prueba con otro término o restablece los filtros activos.</div>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="resetCatalogFilters()">Restablecer búsqueda</button>
-                </td>
-            </tr>
-        `;
-        return;
-    }
-
-    tbody.innerHTML = items.map(t => `
-        <tr onclick="openTechInspector(${t.categoria_idx}, ${t.id_gen})" style="cursor:pointer" title="Ver ficha completa de ${escapeHtml(t.nombre)}">
-            <td>
-                <button type="button" class="tech-inline-cell">
-                    ${renderTechLogoHtml(t, 'sm')}
-                    <div>
-                        <strong>${escapeHtml(t.nombre)}</strong>
-                        <div style="font-size:0.72rem; color:var(--text-muted)">${escapeHtml(t.lenguaje)}</div>
-                    </div>
-                </button>
-            </td>
-            <td>
-                <span>${escapeHtml(t.categoria)}</span>
-                <div style="font-size:0.7rem; color:var(--secondary)">${escapeHtml(t.grupo)}</div>
-            </td>
-            <td>${formatScorePill(t.popularidad)}</td>
-            <td>${formatScorePill(t.mantenimiento)}</td>
-            <td>${formatScorePill(t.talento)}</td>
-            <td>${formatScorePill(t.tendencia)}</td>
-            <td class="mono" style="font-size:0.76rem; color:var(--text-secondary)">
-                ${t.estrellas_github > 0 ? `★ ${t.estrellas_github.toLocaleString('es-MX')}` : ''}
-                ${t.estrellas_github > 0 && t.so_usada > 0 ? ' • ' : ''}
-                ${t.so_usada > 0 ? `SO: ${t.so_usada.toLocaleString('es-MX')}` : (t.estrellas_github === 0 ? '-' : '')}
-            </td>
-            <td class="mono" style="font-size:0.76rem; color:var(--text-muted)">
-                ${t.ram_idle_mb > 0 ? `${t.ram_idle_mb} MB RAM` : `${t.heap_idle_kb} KB Heap`}
-            </td>
-            <td><span class="pill pill-muted">${escapeHtml(t.fuente_datos)}</span></td>
-        </tr>
-    `).join('');
 }
 
 /* ---------------- HISTORIAL PERSISTENTE EN LOCALSTORAGE & COMPARADOR ---------------- */

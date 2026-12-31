@@ -81,6 +81,18 @@ details:not(.menu)[open]::details-content {height:auto;opacity:1}
 .field-error.show {transition-delay:0s}
 .suggestion>*,.form-alert:not([hidden]) {animation:fade 240ms var(--ease-out)}
 
+/* Contenido que se inserta. Al paginar entra escalonado, al filtrar solo se funde. */
+.catalog-table tbody tr,.tech-card,.empty-state {animation:fade 180ms ease}
+.is-staggered :is(.catalog-table tbody tr,.tech-card) {animation:rise 260ms var(--ease-out) calc(var(--i)*22ms) backwards}
+.skeleton {animation:pulse 900ms ease-in-out infinite alternate}
+.tech-card,.page-btn {transition:background-color var(--t-hover) ease,border-color var(--t-hover) ease,color var(--t-hover) ease,transform var(--t-press) var(--ease-out)}
+.tech-card:active {transform:scale(.985)}
+.page-btn:active {transform:scale(.94)}
+@media (hover:hover) and (pointer:fine) {.tech-card:hover {border-color:var(--wire);background:var(--bg-card-hover)}}
+.compat-result-box {transition:opacity 160ms ease}
+.compat-result-box[aria-busy=true] {opacity:.55}
+.compat-result-box>*,.topo-stack-flow>* {animation:fade 260ms var(--ease-out)}
+
 /* Listas de los selectores y navegación móvil */
 .choices:not([hidden]) {transform-origin:top;animation:pop 160ms var(--ease-out)}
 .choices.above:not([hidden]) {transform-origin:bottom}
@@ -107,7 +119,9 @@ details:not(.menu)[open]::details-content {height:auto;opacity:1}
     .menu>.menu-list,.choices:not([hidden]) {animation-name:fade}
     #menu[aria-expanded=false]+#navigation {transform:none}
     .wizard-step,.wizard-step:is([data-dir=back] *),.suggestion>*,.form-alert {animation-name:fade!important}
-    .dna-spinner {animation:pulse 1.4s ease-in-out infinite alternate}
+    .is-staggered :is(.catalog-table tbody tr,.tech-card),.compat-result-box>* {animation:fade 180ms ease}
+    .tech-card:active,.page-btn:active {transform:none}
+    .dna-spinner,.skeleton {animation:pulse 1.4s ease-in-out infinite alternate}
     details:not(.menu)::details-content {transition-property:opacity,content-visibility;transition-duration:var(--t-pop)}
     html {scroll-behavior:auto}
     *,*::before,*::after {animation-name:none}
