@@ -25,20 +25,21 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PUBLIC_DIR = os.path.join(BASE_DIR, "public")
 app = Flask(__name__, static_folder=os.path.join(PUBLIC_DIR, "static"), static_url_path="/static")
 
+# "sugeridos" alimenta la recomendación de requisitos del asistente. No altera la evaluación.
 TIPOS_SISTEMA_UI = [
-    {"id": "e-commerce", "nombre": "E-Commerce / Tienda Online", "icono": "shopping-bag"},
-    {"id": "saas", "nombre": "Plataforma SaaS B2B/B2C", "icono": "cloud"},
-    {"id": "erp", "nombre": "Sistema ERP Empresarial", "icono": "building"},
-    {"id": "fintech", "nombre": "Fintech / Banca Digital", "icono": "shield"},
-    {"id": "dashboard", "nombre": "Dashboard & Analytics BI", "icono": "bar-chart"},
-    {"id": "marketplace", "nombre": "Marketplace Multi-vendedor", "icono": "globe"},
-    {"id": "red_social", "nombre": "Red Social / Comunidad", "icono": "users"},
-    {"id": "crm", "nombre": "Sistema CRM Comercial", "icono": "briefcase"},
-    {"id": "blog", "nombre": "Blog / CMS Editorial", "icono": "file-text"},
-    {"id": "productividad", "nombre": "App de Productividad / Colaboración", "icono": "check-square"},
-    {"id": "educativo", "nombre": "Portal Educativo / LMS", "icono": "book-open"},
-    {"id": "tickets", "nombre": "Helpdesk / Sistema de Tickets", "icono": "life-buoy"},
-    {"id": "movil", "nombre": "Backend & PWA Móvil", "icono": "smartphone"},
+    {"id": "e-commerce", "nombre": "E-Commerce / Tienda Online", "icono": "shopping-bag", "sugeridos": ["alta_disponibilidad", "tiempo_real", "ssr"]},
+    {"id": "saas", "nombre": "Plataforma SaaS B2B/B2C", "icono": "cloud", "sugeridos": ["multitenant", "autenticacion_oauth", "typescript"]},
+    {"id": "erp", "nombre": "Sistema ERP Empresarial", "icono": "building", "sugeridos": ["alta_disponibilidad", "autenticacion_oauth", "typescript"]},
+    {"id": "fintech", "nombre": "Fintech / Banca Digital", "icono": "shield", "sugeridos": ["alta_disponibilidad", "autenticacion_oauth", "typescript"]},
+    {"id": "dashboard", "nombre": "Dashboard & Analytics BI", "icono": "bar-chart", "sugeridos": ["tiempo_real", "autenticacion_oauth"]},
+    {"id": "marketplace", "nombre": "Marketplace Multi-vendedor", "icono": "globe", "sugeridos": ["alta_disponibilidad", "tiempo_real", "ssr"]},
+    {"id": "red_social", "nombre": "Red Social / Comunidad", "icono": "users", "sugeridos": ["alta_disponibilidad", "tiempo_real"]},
+    {"id": "crm", "nombre": "Sistema CRM Comercial", "icono": "briefcase", "sugeridos": ["multitenant", "autenticacion_oauth"]},
+    {"id": "blog", "nombre": "Blog / CMS Editorial", "icono": "file-text", "sugeridos": ["ssr"]},
+    {"id": "productividad", "nombre": "App de Productividad / Colaboración", "icono": "check-square", "sugeridos": ["tiempo_real", "soporte_offline"]},
+    {"id": "educativo", "nombre": "Portal Educativo / LMS", "icono": "book-open", "sugeridos": ["ssr", "autenticacion_oauth"]},
+    {"id": "tickets", "nombre": "Helpdesk / Sistema de Tickets", "icono": "life-buoy", "sugeridos": ["tiempo_real", "autenticacion_oauth"]},
+    {"id": "movil", "nombre": "Backend & PWA Móvil", "icono": "smartphone", "sugeridos": ["tiempo_real", "soporte_offline"]},
 ]
 
 PRESETS_PROYECTOS = [
