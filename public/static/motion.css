@@ -100,6 +100,9 @@ details:not(.menu)[open]::details-content {height:auto;opacity:1}
 #canvas-evolution {animation:draw 620ms var(--ease-in-out)}
 @keyframes draw {from {clip-path:inset(0 100% 0 0)}}
 
+.history-card {animation:fade 220ms var(--ease-out);transition:border-color var(--t-hover) ease}
+#scenario-comparator-box>* {animation:fade 260ms var(--ease-out)}
+
 /* Listas de los selectores y navegación móvil */
 .choices:not([hidden]) {transform-origin:top;animation:pop 160ms var(--ease-out)}
 .choices.above:not([hidden]) {transform-origin:bottom}

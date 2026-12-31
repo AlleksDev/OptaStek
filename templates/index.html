@@ -22,6 +22,7 @@
     <script src="/static/optimizer.js" defer></script>
     <script src="/static/catalog.js" defer></script>
     <script src="/static/results.js" defer></script>
+    <script src="/static/history.js" defer></script>
 </head>
 <body>
     <a onclick="event.preventDefault(); document.getElementById('main-workspace').focus()" href="#main-workspace" class="skip-link">Saltar al contenido principal</a>
@@ -67,6 +68,18 @@
             </div>
             <div style="background:#fff; border-radius:12px; padding:1rem; text-align:center">
                 <img src="/diagram_problem.png" alt="Diagrama del árbol del problema de selección manual de stack" style="max-width:100%; height:auto">
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRMACIÓN DE ACCIONES SIN VUELTA ATRÁS -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+        <div class="panel-card confirm-card">
+            <h2 id="confirm-title" class="panel-title"></h2>
+            <p id="confirm-text"></p>
+            <div class="actions">
+                <button type="button" id="confirm-cancel" class="btn btn-secondary">Cancelar</button>
+                <button type="button" id="confirm-ok" class="btn btn-danger"></button>
             </div>
         </div>
     </div>
