@@ -1,208 +1,190 @@
 <section id="view-optimizer" class="view-section" aria-labelledby="opt-heading">
     <div class="section-head">
         <div>
-            <h2 id="opt-heading">Optimiza tu stack</h2>
-            <p>Elige un perfil de carga y marca las funciones que necesita tu aplicación.</p>
+            <h1 id="opt-heading" class="view-title">Optimiza tu stack</h1>
+            <p>Responde tres pasos y OptaStek te propondrá tres arquitecturas. Puedes volver atrás cuando quieras.</p>
         </div>
-</div>
-    <details id="templates">
-    <summary>Usar una plantilla de proyecto</summary>
-    <div class="presets-grid">
-    {% for p in presets %}
-    <article class="preset-card">
-        <span class="preset-icon" data-domain-icon="{{ p.tipo_sistema }}"></span>
-        <h3>{{ p.nombre }}</h3>
-        <p>{{ p.descripcion }} · {{ "{:,}".format(p.usuarios_concurrentes) }} usuarios · {{ p.generaciones }} generaciones</p>
-        <div class="actions">
-        {% for run, action in [('false','Aplicar'),('true','Ejecutar')] %}
-            <button class="btn btn-secondary" data-preset='{{ p | tojson }}' data-autorun="{{ run }}" aria-label="{{ action }} {{ p.nombre }}">{{ action }}</button>
-        {% endfor %}
-        </div>
-    </article>
-    {% endfor %}
     </div>
+
+    <details id="templates">
+        <summary>¿Prefieres empezar con un ejemplo? Usa una plantilla</summary>
+        <div class="presets-grid">
+            {% for p in presets %}
+            <article class="preset-card">
+                <span class="preset-icon" data-domain-icon="{{ p.tipo_sistema }}"></span>
+                <h2 class="panel-title">{{ p.nombre }}</h2>
+                <p>{{ p.descripcion }} {{ "{:,}".format(p.usuarios_concurrentes) }} usuarios.</p>
+                <div class="actions">
+                    <button type="button" class="btn btn-secondary btn-sm" data-preset='{{ p | tojson }}' data-autorun="false" aria-label="Usar plantilla {{ p.nombre }}">Usar plantilla</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-preset='{{ p | tojson }}' data-autorun="true" aria-label="Optimizar ya {{ p.nombre }}">Optimizar ya</button>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
     </details>
+
     <form id="ag-optimizer-form" action="/run" method="POST">
-        <div class="form-grid">
-            <!-- Datos del proyecto -->
-            <div class="panel-card">
-                <h3 style="margin-bottom: 1rem">1. Proyecto y escala</h3>
+        <ol class="stepper" aria-label="Pasos de la configuración">
+            {% for title, sub in [('Proyecto','Qué vas a construir'), ('Requisitos','Qué debe poder hacer'), ('Prioridades','Qué te importa más')] %}
+            <li>
+                <button type="button" data-goto="{{ loop.index0 }}">
+                    <span class="step-dot" aria-hidden="true"><b>{{ loop.index }}</b><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                    <span><strong>{{ title }}</strong><small>{{ sub }}</small></span>
+                </button>
+            </li>
+            {% endfor %}
+        </ol>
 
-                <div class="field-group">
-                    <label class="field-label" for="nombre_proyecto">
-                        Nombre del Proyecto <span class="field-hint">Identificador en tu historial</span>
-                    </label>
-                    <input type="text" id="nombre_proyecto" name="nombre_proyecto" value="Plataforma E-Commerce NextGen" placeholder="Ej. Core Bancario Regional" required>
-                </div>
+        <div id="form-error" class="form-alert" role="alert" tabindex="-1" hidden></div>
 
-                <div class="field-group">
-                    <label class="field-label" for="tipo_sistema">
-                        Arquitectura / Tipo de Sistema
-                        <span class="field-hint">Selecciona el perfil de carga</span>
-                    </label>
+        <div class="wizard">
+            <div class="wizard-steps">
+                <!-- Paso 1 -->
+                <section class="panel-card wizard-step" aria-labelledby="step-1-title">
+                    <h2 id="step-1-title" class="panel-title" tabindex="-1">Cuéntanos sobre el proyecto</h2>
+                    <p class="step-lead">Con esto se estima la memoria necesaria y el tamaño de la aplicación.</p>
 
-                    <select id="tipo_sistema" name="tipo_sistema">
-                        {% for ts in tipos_sistema %}
-                        <option value="{{ ts.id }}">{{ ts.nombre }}</option>
+                    <div class="field-row">
+                    <div class="field-group">
+                        <label class="field-label" for="nombre_proyecto">Nombre del proyecto</label>
+                        <input type="text" id="nombre_proyecto" name="nombre_proyecto" maxlength="80" placeholder="Ej. Tienda en línea 2027" autocomplete="off" aria-describedby="help_nombre" required>
+                        <p id="help_nombre" class="field-help">Así lo encontrarás después en tu historial.</p>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="tipo_sistema">Tipo de sistema</label>
+                        <select id="tipo_sistema" name="tipo_sistema">
+                            {% for ts in tipos_sistema %}
+                            <option value="{{ ts.id }}" data-sugeridos="{{ ts.sugeridos | join(' ') }}">{{ ts.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                        <p class="field-help">Elige el más parecido. En el siguiente paso te sugeriremos requisitos según esta opción.</p>
+                    </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="usuarios_concurrentes">
+                            Usuarios conectados a la vez
+                            <span id="escala_badge" class="pill pill-coral">Crecimiento comercial</span>
+                        </label>
+                        <input type="number" inputmode="numeric" id="usuarios_concurrentes" name="usuarios_concurrentes" value="2500" min="10" max="2000000" step="1" class="mono" aria-describedby="help_usuarios" required>
+                        <input type="range" id="usuarios_range" min="0" max="100" value="41" aria-label="Ajustar usuarios conectados a la vez">
+                        <div class="range-marks" aria-hidden="true"><span>100</span><span>5,000</span><span>250,000</span></div>
+                        <p id="help_usuarios" class="field-help">Es el pico simultáneo, no el total de cuentas. Si no lo sabes, deja el valor actual.</p>
+                    </div>
+                </section>
+
+                <!-- Paso 2 -->
+                <section class="panel-card wizard-step" aria-labelledby="step-2-title">
+                    <h2 id="step-2-title" class="panel-title" tabindex="-1">Marca lo que tu aplicación necesita</h2>
+                    <p class="step-lead">Elige solo lo imprescindible. Cada requisito reduce las tecnologías que encajan.</p>
+
+                    <div id="req-suggestion" class="suggestion" aria-live="polite"></div>
+
+                    <div class="req-cards-grid" role="group" aria-labelledby="step-2-title">
+                        {% for key, title, when, on in [
+                            ('alta_disponibilidad','Alta disponibilidad','No puede dejar de funcionar: necesita réplicas y tolerancia a fallos.',true),
+                            ('tiempo_real','Tiempo real','Los cambios deben verse al instante: chats, alertas, inventario en vivo.',false),
+                            ('ssr','Renderizado en servidor (SSR)','Las páginas deben aparecer en buscadores y cargar rápido.',true),
+                            ('multitenant','Multitenant','Varias empresas usarán la misma app con sus datos separados.',false),
+                            ('graphql','API GraphQL','Cada cliente pedirá solo los datos que necesita.',false),
+                            ('soporte_offline','Uso sin conexión','Debe seguir funcionando y sincronizar cuando vuelva la red.',false),
+                            ('typescript','Tipado estático','Quieres detectar errores antes de ejecutar, con TypeScript o similar.',true),
+                            ('autenticacion_oauth','Inicio de sesión único (SSO / OAuth2)','Los usuarios entrarán con su cuenta de empresa, Google u otra.',false)
+                        ] %}
+                        <label class="req-toggle">
+                            <input type="checkbox" id="req_{{ key }}" name="{{ key }}" value="1"{% if on %} checked{% endif %}>
+                            <span class="req-info"><strong>{{ title }}</strong><span>{{ when }}</span></span>
+                        </label>
                         {% endfor %}
-                    </select>
-                </div>
+                    </div>
 
-                <div class="field-group">
-                    <label class="field-label" for="usuarios_concurrentes">
-                        Usuarios concurrentes
-                        <span id="escala_badge" class="field-hint">Crecimiento Comercial</span>
-                    </label>
-                    <input type="number" id="usuarios_concurrentes" name="usuarios_concurrentes" value="2500" min="10" max="2000000" class="mono" required>
-                    <input type="range" id="usuarios_range" min="0" max="100" value="41" aria-label="Deslizador logarítmico de usuarios concurrentes">
-                </div>
-
-                <div class="field-group" style="margin-top:0.9rem">
+                    <h3 class="step-subtitle">Alcance de la propuesta</h3>
                     <label class="req-toggle">
                         <input type="checkbox" id="incluir_opcionales" name="incluir_opcionales" checked>
-                        <div class="req-info">
+                        <span class="req-info">
                             <strong>Incluir módulos opcionales (16 capas)</strong>
-                            <span>Evalúa gráficas, WebSockets, colas y pruebas. El algoritmo puede omitir los módulos innecesarios.</span>
-                        </div>
+                            <span>Evalúa también gráficas, WebSockets, colas y pruebas. El algoritmo omite los que no hagan falta. Sin ellos se evalúan 12 capas.</span>
+                        </span>
                     </label>
-                </div>
+                </section>
+
+                <!-- Paso 3 -->
+                <section class="panel-card wizard-step" aria-labelledby="step-3-title">
+                    <h2 id="step-3-title" class="panel-title" tabindex="-1">Decide qué pesa más</h2>
+                    <p class="step-lead">Si no tienes una preferencia clara, deja «Equilibrado» y optimiza.</p>
+
+                    <div class="req-cards-grid" role="radiogroup" aria-labelledby="step-3-title">
+                        {% for id, title, text in [
+                            ('balanced','Equilibrado','Reparte la importancia entre todos los criterios.'),
+                            ('low_ram','Poca memoria','Favorece stacks ligeros para servidores pequeños.'),
+                            ('talent','Fácil de contratar','Favorece tecnologías con más desarrolladores disponibles.'),
+                            ('security','Seguridad y mantenimiento','Favorece proyectos activos y con menos vulnerabilidades.')
+                        ] %}
+                        <label class="req-toggle">
+                            <input type="radio" name="perfil_pesos" value="{{ id }}"{% if loop.first %} checked{% endif %}>
+                            <span class="req-info"><strong>{{ title }}</strong><span>{{ text }}</span></span>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <details id="weights">
+                        <summary>Ajustar cada criterio a mano</summary>
+                        <p class="field-help">Mueve los controles para repartir la importancia. Los porcentajes se recalculan para sumar 100%.</p>
+                        <div class="weights-grid">
+                            {% for key, label, val in [
+                                ('compatibilidad', 'Compatibilidad', 22),
+                                ('coincidencia_req', 'Requisitos', 18),
+                                ('mantenimiento', 'Mantenimiento', 14),
+                                ('talento', 'Talento disponible', 14),
+                                ('memoria', 'Ahorro de memoria', 12),
+                                ('popularidad', 'Popularidad', 7),
+                                ('tendencia', 'Tendencia', 6),
+                                ('seguridad', 'Seguridad', 7)
+                            ] %}
+                            <div class="weight-box">
+                                <label class="field-label" for="w_{{ key }}">{{ label }} <output id="val_w_{{ key }}" class="mono">{{ val }}%</output></label>
+                                <input type="range" class="weight-slider" id="w_{{ key }}" min="0" max="50" value="{{ val }}">
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </details>
+
+                    <details id="advanced">
+                        <summary>Parámetros del algoritmo genético</summary>
+                        <p class="field-help">Los valores actuales funcionan bien en la mayoría de los casos. Subir generaciones o población explora más opciones y tarda más.</p>
+                        <div class="params-row">
+                            {% for id, label, val, lo, hi, step, help in [
+                                ('generaciones','Generaciones','50',10,400,'1','Rondas de búsqueda (10 a 400)'),
+                                ('poblacion','Población','100',12,400,'1','Propuestas por ronda (12 a 400)'),
+                                ('prob_cruza','Prob. de cruza','0.75',0,1,'0.01','Combinar dos propuestas (0 a 1)'),
+                                ('prob_mut_ind','Mutación por individuo','0.30',0,1,'0.01','Variar una propuesta (0 a 1)'),
+                                ('prob_mut_gen','Mutación por gen','0.12',0,1,'0.01','Variar cada capa (0 a 1)')
+                            ] %}
+                            <div class="field-group">
+                                <label class="field-label" for="{{ id }}">{{ label }}</label>
+                                <input type="number" id="{{ id }}" name="{{ id }}" value="{{ val }}" min="{{ lo }}" max="{{ hi }}" step="{{ step }}" inputmode="{{ 'numeric' if step == '1' else 'decimal' }}" class="mono" aria-describedby="help_{{ id }}" required>
+                                <p id="help_{{ id }}" class="field-help">{{ help }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </details>
+                </section>
             </div>
 
-            <!-- Columna 2: Requerimientos Técnicos -->
-            <div class="panel-card">
-                <h3 style="margin-bottom: 1rem">2. Requisitos técnicos</h3>
-                <div class="req-cards-grid">
-                    <label class="req-toggle">
-                        <input type="checkbox" id="req_alta_disponibilidad" name="alta_disponibilidad" value="1" checked>
-                        <div class="req-info">
-                            <strong>Alta Disponibilidad (HA)</strong>
-                            <span>SLA 99.9%+, replicación activa y tolerancia a fallos</span>
-                        </div>
-                    </label>
-                    <label class="req-toggle">
-                        <input type="checkbox" id="req_tiempo_real" name="tiempo_real" value="1">
-                        <div class="req-info">
-                            <strong>Tiempo Real / WebSockets</strong>
-                            <span>Streaming bidireccional de eventos con baja latencia</span>
-                        </div>
-                    </label>
-                    <label class="req-toggle">
-                        <input type="checkbox" id="req_ssr" name="ssr" value="1" checked>
-                        <div class="req-info">
-                            <strong>Server-Side Rendering (SSR)</strong>
-                            <span>Indexación SEO crítica y First Contentful Paint veloz</span>
-                        </div>
-                    </label>
-                    <label class="req-toggle">
-                        <input type="checkbox" id="req_multitenant" name="multitenant" value="1">
-                        <div class="req-info">
-                            <strong>Arquitectura Multitenant</strong>
-                            <span>Aislamiento lógico o por esquema para clientes B2B</span>
-                        </div>
-                    </label>
-                    <label class="req-toggle">
-                        <input type="checkbox" id="req_graphql" name="graphql" value="1">
-                        <div class="req-info">
-                            <strong>API GraphQL</strong>
-                            <span>Consultas declarativas con caché normalizado en cliente</span>
-                        </div>
-                    </label>
-                    <label class="req-toggle">
-                        <input type="checkbox" id="req_soporte_offline" name="soporte_offline" value="1">
-                        <div class="req-info">
-                            <strong>Soporte Offline / Local-First</strong>
-                            <span>Persistencia local y sincronización ante cortes de red</span>
-                        </div>
-                    </label>
-                    <label class="req-toggle">
-                        <input type="checkbox" id="req_typescript" name="typescript" value="1" checked>
-                        <div class="req-info">
-                            <strong>Tipado Estático Estricto</strong>
-                            <span>TypeScript end-to-end o compilador fuertemente tipado</span>
-                        </div>
-                    </label>
-                    <label class="req-toggle">
-                        <input type="checkbox" id="req_autenticacion_oauth" name="autenticacion_oauth" value="1">
-                        <div class="req-info">
-                            <strong>SSO / OAuth2 / OIDC</strong>
-                            <span>Federación de identidad empresarial y control RBAC</span>
-                        </div>
-                    </label>
-                </div>
-            </div>
+            <aside class="panel-card config-summary" aria-labelledby="summary-title">
+                <h2 id="summary-title" class="panel-title">Tu configuración</h2>
+                <dl id="config-summary"></dl>
+                <button type="button" id="reset-form" class="btn btn-ghost btn-sm">Empezar de cero</button>
+            </aside>
         </div>
 
-        <!-- Parámetros Evolutivos y Pesos -->
-        <details id="advanced">
-            <summary>Parámetros del algoritmo y prioridades</summary>
-            <p>Puedes usar los valores actuales o ajustar la búsqueda y la importancia de cada criterio.</p>
-            <div class="params-row">
-                <div class="field-group">
-                    <label class="field-label" for="generaciones">Generaciones</label>
-                    <input type="number" id="generaciones" name="generaciones" value="50" min="10" max="400" class="mono" required>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="poblacion">Población</label>
-                    <input type="number" id="poblacion" name="poblacion" value="100" min="12" max="400" class="mono" required>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="prob_cruza">Prob. Cruza</label>
-                    <input type="number" id="prob_cruza" name="prob_cruza" value="0.75" min="0" max="1" step="0.01" class="mono" required>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="prob_mut_ind">Mut. Individuo</label>
-                    <input type="number" id="prob_mut_ind" name="prob_mut_ind" value="0.30" min="0" max="1" step="0.01" class="mono" required>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="prob_mut_gen">Mut. por Gen</label>
-                    <input type="number" id="prob_mut_gen" name="prob_mut_gen" value="0.12" min="0" max="1" step="0.01" class="mono" required>
-                </div>
-            </div>
-
-            <div class="weights-drawer">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem">
-                    <div>
-                        <strong style="font-size:0.9rem">Pesos de la Función Multi-Objetivo</strong>
-                        <span class="field-hint" style="margin-left:0.45rem">Auto-normalizados al evaluar</span>
-                    </div>
-                    <div class="weight-profiles">
-                        <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="balanced">Balanceado</button>
-                        <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="low_ram">Mínima RAM / Ligero</button>
-                        <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="talent">Fácil Contratación</button>
-                        <button type="button" class="btn btn-ghost btn-sm" data-weight-profile="security">Misión Crítica &amp; Seguridad</button>
-                    </div>
-                </div>
-
-                <div class="weights-grid">
-                    {% set pesos_init = [
-                        ('compatibilidad', 'Compatibilidad', 22),
-                        ('coincidencia_req', 'Requerimientos', 18),
-                        ('mantenimiento', 'Mantenimiento', 14),
-                        ('talento', 'Talento Mercado', 14),
-                        ('memoria', 'Eficiencia RAM', 12),
-                        ('popularidad', 'Popularidad', 7),
-                        ('tendencia', 'Tendencia', 6),
-                        ('seguridad', 'Seguridad', 7)
-                    ] %}
-                    {% for key, label, val in pesos_init %}
-                    <div class="weight-box">
-                        <div class="field-label" style="margin-bottom:0.15rem">
-                            <span>{{ label }}</span>
-                            <span id="val_w_{{ key }}" class="mono" style="color:var(--primary)">{{ val }}</span>
-                        </div>
-                        <input type="range" class="weight-slider" id="w_{{ key }}" min="0" max="50" value="{{ val }}" aria-label="Peso de {{ label }}">
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-        </details>
-
         <div class="submit-bar">
-            <div>
-                <div id="live-config-summary" aria-live="polite"></div>
-                <small>El resultado se guarda en el historial de este navegador.</small>
+            <p id="step-hint" aria-live="polite"></p>
+            <div class="bar-actions">
+                <button type="button" id="step-back" class="btn btn-secondary btn-lg">Anterior</button>
+                <button type="button" id="step-next" class="btn btn-primary btn-lg">Continuar</button>
+                <button type="submit" id="step-submit" class="btn btn-primary btn-lg">Optimizar stack</button>
             </div>
-            <button type="submit" class="btn btn-primary btn-lg">Optimizar stack</button>
         </div>
     </form>
 </section>

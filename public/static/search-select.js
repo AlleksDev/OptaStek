@@ -26,7 +26,6 @@ function enhanceSelect(select) {
         input.removeAttribute('aria-activedescendant');
         input.value = select.selectedOptions[0]?.text || '';
         input.disabled = select.disabled;
-        list.replaceChildren();
         input.scrollLeft = 0;
         status.textContent = '';
     }

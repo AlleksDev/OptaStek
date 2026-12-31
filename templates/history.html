@@ -1,26 +1,23 @@
 <section id="view-history" class="view-section" aria-labelledby="hist-heading">
     <div class="section-head">
         <div>
-            <h2 id="hist-heading">Historial de proyectos <span id="history-count-badge"></span></h2>
-            <p>Abre, edita o compara tus proyectos.</p>
+            <h1 id="hist-heading" class="view-title">Historial de proyectos <span id="history-count-badge" class="count-badge" hidden></span></h1>
+            <p>Abre un proyecto, edita su configuración o compara dos entre sí.</p>
         </div>
-        <details>
+        <details class="menu">
             <summary>Gestionar historial</summary>
-            <div class="actions">
-                <button class="btn btn-secondary btn-sm" onclick="exportHistoryJson()">Exportar JSON</button>
-                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('backup').click()">Importar JSON</button>
-                <input hidden id="backup" type="file" accept=".json" onchange="importHistoryJson(event)">
-                <button class="btn btn-danger btn-sm" onclick="clearAllHistory()">Vaciar historial</button>
+            <div class="menu-list">
+                <button type="button" onclick="exportHistoryJson()">Exportar JSON<small>Guarda una copia de tus proyectos</small></button>
+                <button type="button" onclick="document.getElementById('backup').click()">Importar JSON<small>Recupera una copia anterior</small></button>
+                <button type="button" class="is-danger" onclick="clearAllHistory()">Vaciar historial</button>
             </div>
         </details>
+        <input hidden id="backup" type="file" accept=".json" onchange="importHistoryJson(event)">
     </div>
-    <aside class="history-notice" aria-labelledby="history-storage-title">
-        <h3 id="history-storage-title">El historial se guarda solo en este navegador</h3>
-        <p>Tus proyectos no se guardan en la nube ni se sincronizan entre dispositivos. Si borras los datos del sitio, perderás el historial. Puedes guardar una copia desde <strong>Gestionar historial → Exportar JSON</strong>.</p>
-    </aside>
+    <p class="history-notice"><strong>Se guarda solo en este navegador.</strong> Si borras los datos del sitio perderás los proyectos. Descarga una copia desde Gestionar historial.</p>
     <div id="history-cards-container" class="history-grid"></div>
-    <div class="panel-card">
-        <h3>Comparación de proyectos</h3>
-        <div id="scenario-comparator-box" style="margin-top:0.75rem"></div>
+    <div class="panel-card" id="compare-panel">
+        <h2 id="compare-title" class="panel-title" tabindex="-1">Comparar proyectos</h2>
+        <div id="scenario-comparator-box" aria-live="polite"></div>
     </div>
 </section>
