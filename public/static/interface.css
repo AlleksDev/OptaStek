@@ -290,7 +290,7 @@ input[aria-invalid=true] {border-color:var(--danger)!important}
 .req-info span {font-size:var(--text-xs);line-height:1.5}
 .weight-box output {color:var(--primary)}
 .weight-box input {min-height:32px}
-.params-row {grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
+.params-row {grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
 .params-row .field-group {margin:0}
 
 .suggestion,.form-alert {
@@ -630,3 +630,5 @@ p,dd,small {text-wrap-style:pretty}
     .stack-table tbody tr {background:var(--bg-card);border-color:var(--border)}
     .result-tabs {margin-bottom:var(--space-5)}
 }
+.topo-stack-flow {gap:var(--space-2)}
+.topo-connector {margin:0;font-size:var(--text-xs)}

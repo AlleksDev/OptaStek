@@ -70,3 +70,29 @@ Auditoría sobre capturas a 390 y 1366 px, con foco en formularios, móvil y mov
 ### Comprobaciones
 
 Chromium con Flask local. Sin desbordamiento horizontal de página en las cinco vistas ni en las pestañas de Resultados a 320, 360, 768, 844, 1024 y 1920 px. Axe no detectó infracciones WCAG 2.2 A y AA en las vistas, los pasos, las pestañas y los diálogos, en ambos temas a 390 y 1366 px. Siguen pendientes los lectores de pantalla, Safari, Firefox y dispositivos táctiles físicos.
+
+## Cuarta revisión
+
+Segunda pasada sobre la misma línea gráfica, centrada en escala, jerarquía y movimiento. La franja de métricas y el catálogo descritos arriba cambian según esta tabla.
+
+| Evidencia | Cambio |
+|---|---|
+| Unos 25 tamaños de texto, casi todos entre 11 y 14 px, y espacios sin patrón. | Siete tamaños de interfaz desde 13 px y espacios en base 4 px. Los tokens están al inicio de interface.css. |
+| Resultados repetía la puntuación en dos filas de tarjetas. | Las propuestas mandan y las métricas pasan a una sola franja. |
+| Tarjetas dentro de tarjetas en Arquitectura, Catálogo y tablas apiladas. | Se elimina el contenedor cuando su contenido ya son tarjetas. |
+| La barra inferior tapaba el resumen del optimizador. | Resumen en dos columnas. Cabe completo a 1440 por 900 px. |
+| Filas del catálogo de hasta cuatro líneas por la columna de evidencia. | Un dato principal y uno de apoyo. La fuente completa sigue en la ficha. |
+
+### Movimiento
+
+| Dónde | Antes | Ahora |
+|---|---|---|
+| Menús y listas de selección | Keyframes sin salida, imposibles de revertir. | Transiciones con @starting-style: se dan la vuelta desde su posición actual. |
+| Fondo de la ficha y los diálogos | Absorbía los clics mientras se cerraba. | Deja pasar los clics desde el primer instante. |
+| Ctrl K y filtrado del catálogo | Se animaban con cada uso. | Inmediatos. |
+| Filas del catálogo | Una animación por fila, visible a medias en las capturas. | El bloque completo, solo al cambiar de página. |
+| Gráfica de evolución | Se redibujaba al abrir la pestaña. | Aparece completa. |
+| Vistas y pestañas | Fundidos anidados de 220 a 260 ms. | Un fundido de 150 ms. |
+| Esqueleto de carga | Aparecía siempre. | Espera 200 ms para no parpadear. |
+
+Queda por comprobar en un teléfono real la sensación de los menús y de la ficha lateral.

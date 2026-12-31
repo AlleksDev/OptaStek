@@ -160,7 +160,7 @@ function renderHeroShowcase() {
                 <span class="topo-node-left">
                     ${renderTechLogoHtml(n)}
                     <span style="min-width:0">
-                        <span style="display:block; font-size:var(--text-xs); color:var(--text-muted); text-transform:uppercase; font-weight:700; letter-spacing:0.05em">${escapeHtml(n.capa)}</span>
+                        <span style="display:block; font-size:var(--text-xs); color:var(--text-muted); font-weight:500">${escapeHtml(n.capa)}</span>
                         <span style="display:block; font-size:var(--text-md); font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${escapeHtml(n.nombre)}</span>
                     </span>
                 </span>
